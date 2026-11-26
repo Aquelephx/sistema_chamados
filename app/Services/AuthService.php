@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Result;
+use App\Core\SenhaPolitica;
+use App\Repositories\LocalizacaoRepository;
+use App\Repositories\SecretariaRepository;
 use App\Repositories\UsuarioRepository;
 use App\Repositories\TentativaLoginRepository;
 
@@ -18,23 +21,50 @@ class AuthService
         $this->tentativas = new TentativaLoginRepository();
     }
 
-    public function registrar(string $nome, string $email, string $senha, string $codigoEmpresa, ?int $secretariaId = null, ?int $localizacaoId = null): Result
+    public function registrar(string $nome, string $email, string $senha, string $codigoInstituicao, ?int $secretariaId = null, ?int $localizacaoId = null, string $ip = '0.0.0.0'): Result
     {
-        $codigoCorreto = $_ENV['APP_EMPRESA_CODIGO'] ?? 'SEAD2026';
-        if ($codigoEmpresa !== $codigoCorreto) {
-            return Result::error('Código da empresa inválido.');
+        // Sem código configurado no .env, o cadastro fica desligado (antes havia um código padrão previsível).
+        $codigoCorreto = (string) ($_ENV["APP_CODIGO_INSTITUICAO"] ?? $_ENV["APP_EMPRESA_CODIGO"] ?? "");
+        if ($codigoCorreto === '') {
+            return Result::error('Cadastro indisponível no momento. Procure o administrador do sistema.');
+        }
+
+        // Limite de tentativas de código por IP (impede adivinhar o código por força bruta).
+        if ($this->tentativas->contarPorIp('__cadastro__', $ip, 15) >= 5) {
+            return Result::error('Muitas tentativas. Aguarde 15 minutos e tente novamente.');
+        }
+
+        // hash_equals compara em tempo constante (não vaza, pelo tempo, quantas letras acertou).
+        if (!hash_equals($codigoCorreto, $codigoInstituicao)) {
+            $this->tentativas->registrar('__cadastro__', $ip);
+            return Result::error('Código da instituição inválido.');
+        }
+
+        $nome = trim($nome);
+        $email = strtolower(trim($email));
+
+        if (mb_strlen($nome) < 3 || mb_strlen($nome) > 150) {
+            return Result::error('Informe seu nome completo (de 3 a 150 caracteres).');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+            return Result::error('Informe um e-mail válido.');
         }
 
         if ($this->usuarios->findByEmail($email) !== null) {
             return Result::error('Este e-mail já está cadastrado.');
         }
 
-        if (strlen($senha) < 8) {
-    return Result::error('A senha deve ter pelo menos 8 caracteres.');
-}
-if (!preg_match('/[A-Z]/', $senha) || !preg_match('/[a-z]/', $senha) || !preg_match('/[0-9]/', $senha)) {
-    return Result::error('A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número.');
-}
+        if ($erroSenha = SenhaPolitica::validar($senha)) {
+            return Result::error($erroSenha);
+        }
+
+        // Secretaria e local precisam existir de verdade (o formulário pode ser forjado).
+        if ($secretariaId !== null && (new SecretariaRepository())->find($secretariaId) === null) {
+            return Result::error('Secretaria inválida.');
+        }
+        if ($localizacaoId !== null && (new LocalizacaoRepository())->find($localizacaoId) === null) {
+            return Result::error('Local inválido.');
+        }
 
         $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
         $this->usuarios->create([
@@ -46,13 +76,14 @@ if (!preg_match('/[A-Z]/', $senha) || !preg_match('/[a-z]/', $senha) || !preg_ma
             'perfil' => 'solicitante',
             'ativo' => 1
         ]);
-      
 
         return Result::ok('Conta criada.');
     }
 
     public function login(string $email, string $senha, string $ip): Result
     {
+        $email = strtolower(trim($email));
+
         if ($this->tentativas->contarPorIp($email, $ip, 15) >= 5) {
             return Result::error('Muitas tentativas incorretas. Aguarde 15 minutos e tente novamente.');
         }

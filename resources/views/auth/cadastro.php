@@ -77,8 +77,8 @@
     <div class="field" style="margin-top: 16px;">
         <div class="field-input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 20v-4M12 20v-4M17 20v-4M7 8h.01M12 8h.01M17 8h.01"></path></svg>
-            <input type="text" name="codigo_empresa" id="codigo" placeholder=" " value="<?= htmlspecialchars($codigo_empresa ?? '') ?>" required>
-            <label for="codigo" class="field-label">Código da empresa</label>
+            <input type="text" name="codigo_instituicao" id="codigo" placeholder=" " value="<?= htmlspecialchars($codigo_instituicao ?? '') ?>" required>
+            <label for="codigo" class="field-label">Código da instituição</label>
         </div>
     </div>
 

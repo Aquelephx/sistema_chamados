@@ -1,0 +1,58 @@
+CORREÇÕES DE SEGURANÇA - sistema de chamados
+Copie cada arquivo para o mesmo caminho dentro do projeto (substitui o antigo).
+O zip tem SÓ os arquivos alterados.
+
+ANTES DE TESTAR (obrigatório)
+1) No seu .env, defina APP_CODIGO_INSTITUICAO com um código novo, longo e não óbvio.
+   Sem ele, o cadastro fica desativado de propósito (antes caía no código padrão SEAD2026).
+2) Se APP_DEBUG não estiver no .env, nada muda: erros agora vão pro log, não pra tela.
+3) Teste no navegador: http://SEU-IP/.env e http://SEU-IP/database/install.sql
+   Os dois precisam dar 403/404. Se baixarem ou der erro 500, veja o item .htaccess abaixo.
+   ignorando o .htaccess: ajuste o DocumentRoot para a pasta public/.
+
+O QUE MUDOU E POR QUÊ
+public/index.php
+  - display_errors desligado (só liga com APP_DEBUG=true). Erro na tela vaza caminhos e
+    detalhes do banco; também quebrava redirects ("headers already sent").
+  - Cabeçalhos: X-Frame-Options (anti-clickjacking), nosniff, Referrer-Policy e CSP.
+    A CSP libera Google Fonts (o painel.css usa). Se algo parar de carregar,
+    abra o console do navegador (F12): ele diz qual regra bloqueou.
+.htaccess (novo, na raiz)
+  - Rede de segurança caso a raiz do projeto seja exposta: bloqueia app/, config/,
+    database/, .env, .sql, .bak3 etc. e entrega o resto via public/.
+    Não testei num servidor real; valide com o passo 3 acima.
+app/Controllers/ChamadoController.php
+  - Perfil "painel" não vê, comenta, anexa nem abre chamado (helper podeAcessar).
+  - Checa se o chamado existe (antes dava erro 500 em avaliar/atualizar/fechar/reabrir).
+  - atualizar: categoria só da lista oficial; responsáveis só técnico/admin ativos.
+  - fechar: valida tipo e solução no servidor; limita tamanhos (tipo "Outros" até 30 letras).
+app/Controllers/AnexoController.php
+  - Anexo só para dono do chamado e equipe (painel fora); Cache-Control private; nosniff.
+app/Services/AnexoService.php + UsuarioController.php
+  - Confere dimensões da imagem ANTES de decodificar (anti "bomba de descompressão").
+  - Foto de perfil: limite 5MB, (int) nas coordenadas (corrige aviso do PHP 8.1+),
+    validação de e-mail/nome/bio.
+app/Core/SenhaPolitica.php (novo) + UsuarioService.php + AuthService.php
+  - Mesma regra de senha no cadastro e na troca (8+, maiúscula, minúscula, número, máx. 72).
+  - Nova senha não pode ser igual à atual (impede "trocar" a temporária por ela mesma).
+app/Services/AuthService.php + AuthController.php
+  - Código da instituição: sem valor padrão, comparação com hash_equals e limite de
+    5 tentativas/15 min por IP (reusa a tabela tentativas_login).
+  - E-mail normalizado (minúsculas) no login e no cadastro: não dá mais pra driblar o
+    limite de tentativas variando maiúsculas.
+  - Secretaria e local do cadastro precisam existir.
+config/database.php + .env.example
+  - Aceita DB_DATABASE/DB_USERNAME/DB_PASSWORD (do exemplo) e também os nomes antigos
+    DB_NAME/DB_USER/DB_PASS: seu .env atual continua funcionando.
+  - Exemplo sem código nem senha "realistas".
+public/assets/js/painel.js + notificacao.js
+  - Texto vindo do servidor é escapado antes do innerHTML (XSS na TV).
+routes/web.php
+  - /chamados/{id}/avaliar agora exige login.
+  - Adicionada a rota /meu-perfil/remover-foto (o botão existia, a rota não).
+
+NÃO FIZ (pra você decidir)
+  - Apagar *.bak3 e tests/manual do projeto (apague do servidor).
+  - Logout por POST, host padrão do banco (192.168.1.107) em config/database.php.
+  - Não consegui rodar PHP aqui: revisei o código à mão, mas teste login, cadastro,
+    fechar chamado, foto de perfil e o painel da TV antes de usar.

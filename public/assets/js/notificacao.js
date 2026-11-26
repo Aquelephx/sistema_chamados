@@ -104,7 +104,7 @@
     toast.innerHTML = `
       <h4 style="margin: 0 0 5px; color: var(--azul-texto, #1d4a8f);">Novo Chamado!</h4>
       <p style="margin: 0; font-size: 13px; color: var(--texto-suave, #444);">
-        ${qtdNovos > 1 ? `${qtdNovos} chamados chegaram.` : `#${tituloChamado}`}
+        ${qtdNovos > 1 ? `${qtdNovos} chamados chegaram.` : `#${Number(tituloChamado) || ''}`}
       </p>
     `;
     document.body.appendChild(toast);

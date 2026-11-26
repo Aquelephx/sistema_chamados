@@ -64,6 +64,16 @@ class ChamadoController
         ], 'layouts.main');
     }
 
+    /**
+     * Quem pode ver/comentar/anexar num chamado: o dono dele e a equipe de TI.
+     * (Antes só o perfil "solicitante" era barrado; o "painel" da TV passava por engano.)
+     */
+    private function podeAcessar(object $chamado, object $usuario): bool
+    {
+        return $chamado->solicitante_id === $usuario->id
+            || in_array($usuario->perfil, ['tecnico', 'admin'], true);
+    }
+
     public function show(Request $request, string $id): string
 {
     $chamadoId = (int) $id;
@@ -76,7 +86,7 @@ class ChamadoController
 }
 
     $usuario = Auth::user();
-    if ($chamado->solicitante_id !== $usuario->id && $usuario->perfil === 'solicitante') {
+    if (!$this->podeAcessar($chamado, $usuario)) {
         http_response_code(403); return "Acesso negado.";
     }
 
@@ -128,6 +138,7 @@ class ChamadoController
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
+        if ($chamado === null) { Url::redirect('/chamados'); exit; }
 
         // Apenas o próprio solicitante pode avaliar
         if ($chamado->solicitante_id !== $usuario->id) { 
@@ -172,7 +183,7 @@ class ChamadoController
         $chamado = $repo->find($chamadoId);
         $usuario = Auth::user();
 
-        if (!$chamado || ($chamado->solicitante_id !== $usuario->id && $usuario->perfil === 'solicitante')) {
+        if (!$chamado || !$this->podeAcessar($chamado, $usuario)) {
             http_response_code(403); exit("Acesso negado.");
         }
 
@@ -201,6 +212,7 @@ class ChamadoController
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
+        if ($chamado === null) { Url::redirect('/chamados'); exit; }
         $historicoRepo = new HistoricoRepository();
 
         $novoStatus = $request->input('status');
@@ -210,9 +222,26 @@ class ChamadoController
         $novaPrioridade = $request->input('prioridade');
         if (!in_array($novaPrioridade, ['baixa', 'media', 'alta', 'urgente'])) { $novaPrioridade = $chamado->prioridade; }
         
+        // Categoria: só aceita as da lista oficial (ou mantém a atual).
+        $listas = require dirname(__DIR__, 2) . '/config/listas.php';
         $novaCategoria = $request->input('categoria', $chamado->categoria);
-        $novoResponsavelIds = $request->input('responsavel_ids', []);
-        $motivoPausa = trim($request->input('motivo_pausa', ''));
+        if (!is_string($novaCategoria) || ($novaCategoria !== $chamado->categoria && !isset($listas['tipos_chamado'][$novaCategoria]))) {
+            $novaCategoria = $chamado->categoria;
+        }
+
+        // Responsáveis: só técnicos/admins ativos. Ids inventados no formulário são descartados.
+        $enviados = $request->input('responsavel_ids', []);
+        $enviados = is_array($enviados) ? array_map('intval', $enviados) : [];
+        $idsValidos = [];
+        foreach ((new UsuarioRepository())->all() as $u) {
+            if (in_array($u->perfil, ['tecnico', 'admin'], true) && (int) $u->ativo === 1) { $idsValidos[] = (int) $u->id; }
+        }
+        $novoResponsavelIds = array_values(array_unique(array_intersect($enviados, $idsValidos)));
+        if (!empty($enviados) && empty($novoResponsavelIds)) {
+            // Enviou só ids inválidos: não mexe nos responsáveis atuais.
+            $novoResponsavelIds = $chamado->responsaveis_ids ? array_map('intval', explode(',', $chamado->responsaveis_ids)) : [];
+        }
+        $motivoPausa = trim((string) $request->input('motivo_pausa', ''));
 
         if ($novoStatus === 'aguardando' && $chamado->status !== 'aguardando' && empty($motivoPausa)) {
             Session::flash('erro', 'Informe o motivo pelo qual o chamado está aguardando.');
@@ -339,15 +368,24 @@ class ChamadoController
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
+        if ($chamado === null) { Url::redirect('/chamados'); exit; }
         
+        // Validação no servidor (o "required" do HTML pode ser contornado).
+        $listas = require dirname(__DIR__, 2) . '/config/listas.php';
         $tipo = $request->input('tipo', '');
-        $tipoOutro = trim($request->input('tipo_outro', ''));
-        if ($tipo === 'Outros' && !empty($tipoOutro)) { $tipo = 'Outros: ' . $tipoOutro; }
+        $tipoOutro = mb_substr(trim((string) $request->input('tipo_outro', '')), 0, 30);
+        $voltarQs = in_array($request->query('voltar'), ['relatorios']) ? '?voltar=' . $request->query('voltar') : '';
 
-        $equipamento = $request->input('equipamento', '');
-        $tempo_min = (int) $request->input('tempo_min', 0);
-        $solucao = $request->input('solucao', '');
-        $solucao_publica = $request->input('solucao_publica', '');
+        $solucao = mb_substr(trim((string) $request->input('solucao', '')), 0, 5000);
+        if (!is_string($tipo) || !isset($listas['tipos_chamado'][$tipo]) || $solucao === '') {
+            Session::flash('erro', 'Informe o tipo do problema e a solução aplicada.');
+            Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
+        }
+        if ($tipo === 'Outros' && $tipoOutro !== '') { $tipo = 'Outros: ' . $tipoOutro; }
+
+        $equipamento = mb_substr(trim((string) $request->input('equipamento', '')), 0, 100);
+        $tempo_min = max(0, min(100000, (int) $request->input('tempo_min', 0)));
+        $solucao_publica = mb_substr(trim((string) $request->input('solucao_publica', '')), 0, 5000);
 
         $dadosPausa = [];
         if ($chamado->sla_pausado_em) {
@@ -404,6 +442,7 @@ class ChamadoController
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
+        if ($chamado === null) { Url::redirect('/chamados'); exit; }
 
         if ($chamado->solicitante_id !== $usuario->id) { Url::redirect('/chamados/' . $chamadoId); exit; }
 
@@ -441,6 +480,7 @@ class ChamadoController
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
+        if ($chamado === null) { Url::redirect('/chamados'); exit; }
 
         if ($chamado->solicitante_id !== $usuario->id && !in_array($usuario->perfil, ['tecnico', 'admin'])) {
             Url::redirect('/chamados/' . $chamadoId); exit;
@@ -465,6 +505,7 @@ class ChamadoController
 
     public function create(Request $request): string
     {
+        if (Auth::user()->perfil === 'painel') { Url::redirect('/painel'); exit; }
         $secRepo = new SecretariaRepository();
         $secretarias = $secRepo->all();
         
@@ -479,6 +520,7 @@ class ChamadoController
 
     public function store(Request $request): string
     {
+        if (Auth::user()->perfil === 'painel') { Url::redirect('/painel'); exit; }
         if (!Csrf::validate($request->input('_token'))) {
             return View::render('chamados.novo', ['erro' => 'Sessão expirada.'], 'layouts.main');
         }
@@ -532,7 +574,7 @@ class ChamadoController
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
         
-        if (!$chamado || ($chamado->solicitante_id !== $usuario->id && $usuario->perfil === 'solicitante')) {
+        if (!$chamado || !$this->podeAcessar($chamado, $usuario)) {
             http_response_code(403); exit("Acesso negado.");
         }
 

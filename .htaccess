@@ -1,0 +1,19 @@
+# Rede de segurança: vale se o servidor apontar para a RAIZ do projeto (e não para public/).
+# O ideal continua sendo apontar o DocumentRoot para a pasta public/.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pastas de código/configuração nunca são servidas
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+    # Arquivos ocultos (.env, .git, ...), exceto .well-known
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+    # Extensões sensíveis (backups, SQL, documentação, dependências, logs)
+    RewriteRule \.(env|sql|md|lock|json|bak[0-9]*|log)$ - [F,L]
+
+    # Todo o resto é entregue pela pasta public/
+    # sem o "^": também funciona quando o projeto está numa subpasta (ex.: /htdocs/sistema_chamados)
+    RewriteCond %{REQUEST_URI} !(^|/)public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

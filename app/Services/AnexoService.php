@@ -59,6 +59,14 @@ class AnexoService
                 continue;
             }
 
+            // Um arquivo pequeno pode "descomprimir" numa imagem gigante e estourar a memória.
+            // Por isso conferimos as dimensões ANTES de decodificar.
+            $dim = @getimagesize($file['tmp_name']);
+            if (!$dim || $dim[0] > 10000 || $dim[1] > 10000 || ($dim[0] * $dim[1]) > 25000000) {
+                $erros[] = "A imagem {$file['name']} tem dimensões grandes demais.";
+                continue;
+            }
+
             $image = @imagecreatefromstring(file_get_contents($file['tmp_name']));
             if (!$image) {
                 $erros[] = "Não foi possível processar a imagem {$file['name']}.";

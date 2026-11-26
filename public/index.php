@@ -2,15 +2,37 @@
 
 declare(strict_types=1);
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
+// Erros NUNCA aparecem na tela por padrão (vazam caminhos, SQL e senhas do banco).
+// Eles vão para o log do PHP. Só aparecem se APP_DEBUG=true no .env (veja mais abaixo).
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
 
+// Cabeçalhos de segurança
+header("X-Frame-Options: SAMEORIGIN");            // impede o site de ser embutido em outro (clickjacking)
+header("X-Content-Type-Options: nosniff");        // navegador não "adivinha" o tipo do arquivo
+header("Referrer-Policy: same-origin");
+header(
+    "Content-Security-Policy: default-src 'self'; "
+    . "script-src 'self' 'unsafe-inline'; "
+    . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    . "font-src 'self' https://fonts.gstatic.com; "
+    . "img-src 'self' data: blob:; "
+    . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+);
+
 require dirname(__DIR__) . '/bootstrap/app.php';
+
+// Só mostra erros na tela se o .env pedir explicitamente (use apenas no desenvolvimento).
+if (filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
+}
 
 use App\Core\Request;
 use App\Core\Router;

@@ -24,12 +24,18 @@ class UsuarioService
             return Result::error('A senha atual está incorreta.');
         }
 
-        if (strlen($novaSenha) < 6) {
-            return Result::error('A nova senha deve ter pelo menos 6 caracteres.');
-        }
-
         if ($novaSenha !== $confirmacao) {
             return Result::error('A nova senha e a confirmação não coincidem.');
+        }
+
+        // Mesma regra do cadastro (8+ caracteres, maiúscula, minúscula e número).
+        if ($erroSenha = \App\Core\SenhaPolitica::validar($novaSenha)) {
+            return Result::error($erroSenha);
+        }
+
+        // Evita "trocar" a senha temporária por ela mesma.
+        if (password_verify($novaSenha, $usuario->senha_hash)) {
+            return Result::error('A nova senha deve ser diferente da atual.');
         }
 
         $novoHash = password_hash($novaSenha, PASSWORD_DEFAULT);

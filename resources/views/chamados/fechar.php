@@ -1,8 +1,9 @@
 <p><a href="<?= \App\Core\Url::to('/chamados/' . $chamado->id . (!empty($voltar) ? '?voltar=' . $voltar : '')) ?>" class="voltar">← Voltar ao chamado</a></p>
 
 <?php if ($erro = \App\Core\Session::getFlash('erro')): ?>
-    <div class="aviso" style="background:var(--erro-bg); color:var(--erro-texto); border-color:var(--erro-borda);">
-        <?= htmlspecialchars($erro) ?>
+    <div class="alerta alerta-erro" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div><?= htmlspecialchars($erro) ?></div>
     </div>
 <?php endif; ?>
 

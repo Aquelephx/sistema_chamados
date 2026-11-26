@@ -2326,3 +2326,71 @@ html.dark-mode textarea {
     font-size: 1rem;
     font-weight: bold;
 }
+
+/* =========================================================
+   ALERTAS (erro / aviso / sucesso)
+   As variáveis --erro-texto, --alerta-bg etc. eram usadas nas views
+   mas nunca tinham sido definidas; por isso os avisos saíam sem cor.
+   ========================================================= */
+:root {
+    --erro-bg: #fef2f2;
+    --erro-borda: #dc2626;
+    --erro-texto: #991b1b;
+
+    --alerta-bg: #fff8e6;
+    --alerta-texto: #7a4b00;
+
+    --sucesso-bg: #f0fdf4;
+    --sucesso-borda: #16a34a;
+    --sucesso-texto: #166534;
+}
+
+html.dark-mode {
+    --erro-bg: rgba(239, 68, 68, .14);
+    --erro-borda: #f87171;
+    --erro-texto: #fca5a5;
+
+    --alerta-bg: rgba(245, 168, 0, .14);
+    --alerta-texto: #fcd34d;
+
+    --sucesso-bg: rgba(34, 197, 94, .12);
+    --sucesso-borda: #4ade80;
+    --sucesso-texto: #86efac;
+}
+
+.alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+    border-left-width: 5px;
+    border-radius: var(--raio);
+    font-size: .95rem;
+    line-height: 1.45;
+    box-shadow: var(--sombra);
+    animation: alerta-entrada .25s ease-out;
+}
+
+.alerta svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+}
+
+.alerta strong { display: block; margin-bottom: 2px; }
+
+.alerta-erro    { background: var(--erro-bg);    color: var(--erro-texto);    border-color: var(--erro-borda); }
+.alerta-aviso   { background: var(--alerta-bg);  color: var(--alerta-texto);  border-color: var(--laranja); }
+.alerta-sucesso { background: var(--sucesso-bg); color: var(--sucesso-texto); border-color: var(--sucesso-borda); }
+
+@keyframes alerta-entrada {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alerta { animation: none; }
+}

@@ -6,13 +6,15 @@
 </div>
 
 <?php if ($sucesso = \App\Core\Session::getFlash('sucesso')): ?>
-    <div class="aviso" style="background:var(--ok-bg); color:var(--ok-texto); border-color:var(--ok-borda); margin-bottom: 15px;">
-        <?= htmlspecialchars($sucesso) ?>
+    <div class="alerta alerta-sucesso" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div><?= htmlspecialchars($sucesso) ?></div>
     </div>
 <?php endif; ?>
 <?php if ($erro = \App\Core\Session::getFlash('erro')): ?>
-    <div class="aviso" style="background:var(--erro-bg); color:var(--erro-texto); border-color:var(--erro-borda); margin-bottom: 15px;">
-        <?= htmlspecialchars($erro) ?>
+    <div class="alerta alerta-erro" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div><?= htmlspecialchars($erro) ?></div>
     </div>
 <?php endif; ?>
 

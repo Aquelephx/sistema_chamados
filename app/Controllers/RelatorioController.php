@@ -65,7 +65,7 @@ class RelatorioController
         $dados = [];
         
         // Linha 1: Título (Mesclado e estilizado)
-        $dados[] = ['<style bgcolor="#1D4A8F" color="#FFFFFF" font-size="16" font-style="bold" border="1">SISTEMA DE CHAMADOS - CGTI/SEAD</style>', '', '', '', '', '', '', '', '', '', '', '', ''];
+        $dados[] = ['<style bgcolor="#1D4A8F" color="#FFFFFF" font-size="16" font-style="bold" border="1">SISATI - SISTEMA DE SERVIÇOS E ATENDIMENTO DE TI - CGTI/SEAD</style>', '', '', '', '', '', '', '', '', '', '', '', ''];
         
         // Linha 2: Subtítulo
         $dados[] = ['<style color="#555555" font-style="italic" border="1">Relatório gerado em: ' . date('d/m/Y \à\s H:i') . '</style>', '', '', '', '', '', '', '', '', '', '', '', ''];

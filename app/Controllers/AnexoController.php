@@ -24,13 +24,16 @@ class AnexoController
         $chamado = $chamadoRepo->find($anexo->chamado_id);
         $usuario = Auth::user();
 
-        if ($chamado->solicitante_id !== $usuario->id && $usuario->perfil === 'solicitante') {
+        // Só o dono do chamado e a equipe de TI veem o anexo (o perfil "painel" não).
+        $ehEquipe = in_array($usuario->perfil, ['tecnico', 'admin'], true);
+        if ($chamado === null || ($chamado->solicitante_id !== $usuario->id && !$ehEquipe)) {
             http_response_code(403); echo "Acesso negado."; return;
         }
 
         header('Content-Type: ' . $anexo->mime);
         header('Content-Length: ' . $anexo->tamanho);
-        header('Cache-Control: max-age=86400');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=86400'); // "private": não fica em cache compartilhado
         echo $anexo->conteudo;
         exit;
     }

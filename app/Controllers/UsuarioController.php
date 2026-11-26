@@ -161,13 +161,17 @@ class UsuarioController
             Url::redirect('/meu-perfil'); exit;
         }
 
-        $nome = trim($request->input('nome', ''));
-        $email = trim($request->input('email', ''));
-        $bio = trim($request->input('bio', ''));
+        $nome = trim((string) $request->input('nome', ''));
+        $email = strtolower(trim((string) $request->input('email', '')));
+        $bio = mb_substr(trim((string) $request->input('bio', '')), 0, 500); // coluna bio = 500
         $usuario = Auth::user();
 
         if (empty($nome) || empty($email)) {
             Session::flash('erro', 'Nome e e-mail são obrigatórios.');
+            Url::redirect('/meu-perfil'); exit;
+        }
+        if (mb_strlen($nome) > 150 || strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Session::flash('erro', 'Informe um nome (até 150 caracteres) e um e-mail válido.');
             Url::redirect('/meu-perfil'); exit;
         }
 
@@ -190,13 +194,20 @@ class UsuarioController
             $mime = $finfo->file($file['tmp_name']);
             
             if (in_array($mime, ['image/jpeg', 'image/png', 'image/webp'])) {
+                // Limites antes de decodificar: tamanho do arquivo e dimensões (evita estourar a memória).
+                $dim = @getimagesize($file['tmp_name']);
+                if ($file['size'] > 5 * 1024 * 1024 || !$dim || $dim[0] > 10000 || $dim[1] > 10000 || ($dim[0] * $dim[1]) > 25000000) {
+                    Session::flash('erro', 'Imagem grande demais. Use uma foto de até 5MB.');
+                    Url::redirect('/meu-perfil'); exit;
+                }
                 $image = @imagecreatefromstring(file_get_contents($file['tmp_name']));
                 if ($image) {
                     $largura = imagesx($image);
                     $altura = imagesy($image);
                     $tamanho = min($largura, $altura);
-                    $x = ($largura - $tamanho) / 2;
-                    $y = ($altura - $tamanho) / 2;
+                    // (int): o PHP 8.1+ reclama (Deprecated) de decimal onde se espera inteiro
+                    $x = (int) (($largura - $tamanho) / 2);
+                    $y = (int) (($altura - $tamanho) / 2);
                     
                     $novaImagem = imagecreatetruecolor(200, 200);
                     imagecopyresampled($novaImagem, $image, 0, 0, $x, $y, 200, 200, $tamanho, $tamanho);

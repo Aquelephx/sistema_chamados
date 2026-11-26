@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1d4a8f">
-    <title>Sistema de Chamados</title>
+    <title>SISATI - Sistema de Serviços e Atendimento de TI</title>
     
     <!-- CSS -->
     <link rel="stylesheet" href="<?= \App\Core\Asset::url('/assets/css/style.css') ?>">
@@ -14,7 +14,7 @@
 </head>
 <body>
     <header class="header-principal">
-        <h1 class="header-titulo">CGTI - SEAD | Chamados</h1>
+        <h1 class="header-titulo">SISATI | CGTI</h1>
         <div style="display: flex; align-items: center; gap: 12px;">
             <?php $userLogado = \App\Core\Auth::user(); ?>
             <a href="<?= \App\Core\Url::to('/meu-perfil') ?>" class="avatar-link" title="Meu Perfil">

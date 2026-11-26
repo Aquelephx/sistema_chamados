@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Gestão - TI</title>
+    <title>SISATI - Painel de Gestão</title>
     <link rel="stylesheet" href="<?= \App\Core\Asset::url('/assets/css/painel.css') ?>">
     <script>window.APP_BASE_URL = "<?= $_ENV['APP_BASE_PATH'] ?? '' ?>";</script>
 </head>
@@ -100,7 +100,7 @@
 
     <footer>
         <span>Atualizado automaticamente às <span id="ultima-atualizacao">--:--</span></span>
-        <span>Sistema de Chamados • CGTI/SEAD</span>
+        <span>SISATI • CGTI/SEAD</span>
     </footer>
 
     <script src="<?= \App\Core\Asset::url('/assets/js/chart.min.js') ?>"></script>

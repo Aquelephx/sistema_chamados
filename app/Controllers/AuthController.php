@@ -92,9 +92,10 @@ class AuthController
         $request->input('nome', ''), 
         $request->input('email', ''), 
         $request->input('senha', ''), 
-        $request->input('codigo_empresa', ''),
+        $request->input('codigo_instituicao', ''),
         $request->input('secretaria_id') ? (int)$request->input('secretaria_id') : null,
-        $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null
+        $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null,
+        $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'
     );
 
     if (!$resultado->success) {
@@ -107,7 +108,7 @@ class AuthController
             'locais' => $locRepo->all(),
             'nome' => $request->input('nome', ''),
             'email' => $request->input('email', ''),
-            'codigo_empresa' => $request->input('codigo_empresa', ''),
+            'codigo_instituicao' => $request->input('codigo_instituicao', ''),
             'secretaria_id' => $request->input('secretaria_id'),
             'localizacao_id' => $request->input('localizacao_id')
         ], 'layouts.auth');

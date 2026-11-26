@@ -1,3 +1,10 @@
+// Escapa texto antes de colocar em innerHTML (evita que um nome/categoria com <script> rode no painel).
+function esc(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     if (!document.getElementById('chart-categoria')) return;
 
@@ -57,30 +64,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Tabelas
             let htmlSla = '';
-            data.sla_prazos.forEach(s => htmlSla += `<tr><td style="text-transform: capitalize;">${s.prioridade}</td><td>${s.prazo_horas} h</td></tr>`);
+            data.sla_prazos.forEach(s => htmlSla += `<tr><td style="text-transform: capitalize;">${esc(s.prioridade)}</td><td>${esc(s.prazo_horas)} h</td></tr>`);
             document.getElementById('tabela-sla-corpo').innerHTML = htmlSla;
 
             let htmlEquipe = '';
-            data.equipe.forEach(e => htmlEquipe += `<tr><td>${e}</td></tr>`);
+            data.equipe.forEach(e => htmlEquipe += `<tr><td>${esc(e)}</td></tr>`);
             document.getElementById('tabela-equipe-corpo').innerHTML = htmlEquipe;
 
             let htmlCat = '';
-            data.tabela_categorias.forEach(c => htmlCat += `<tr><td>${c.categoria}</td><td class="center">${c.fila}</td><td class="center">${c.atendimento}</td><td class="center">${c.encerrados}</td></tr>`);
+            data.tabela_categorias.forEach(c => htmlCat += `<tr><td>${esc(c.categoria)}</td><td class="center">${esc(c.fila)}</td><td class="center">${esc(c.atendimento)}</td><td class="center">${esc(c.encerrados)}</td></tr>`);
             document.getElementById('tabela-categoria-corpo').innerHTML = htmlCat;
 
             let htmlPrio = '';
-            data.tabela_prioridades.forEach(p => htmlPrio += `<tr><td style="text-transform: capitalize;">${p.prioridade}</td><td class="center">${p.fila}</td><td class="center">${p.atendimento}</td><td class="center">${p.encerrados}</td></tr>`);
+            data.tabela_prioridades.forEach(p => htmlPrio += `<tr><td style="text-transform: capitalize;">${esc(p.prioridade)}</td><td class="center">${esc(p.fila)}</td><td class="center">${esc(p.atendimento)}</td><td class="center">${esc(p.encerrados)}</td></tr>`);
             document.getElementById('tabela-prioridade-corpo').innerHTML = htmlPrio;
 
             let htmlTec = '';
             data.tecnicos.forEach(t => {
                 const nota = t.satisfacao > 0 ? "⭐ " + Number(t.satisfacao).toFixed(1) : "-";
-                htmlTec += `<tr><td>${t.nome}</td><td class="center">${t.fila}</td><td class="center">${t.encerrados}</td><td class="center">${Math.round(t.tempo_medio)} min</td><td class="center">100%</td><td class="center">${nota}</td></tr>`;
+                htmlTec += `<tr><td>${esc(t.nome)}</td><td class="center">${esc(t.fila)}</td><td class="center">${esc(t.encerrados)}</td><td class="center">${esc(Math.round(t.tempo_medio))} min</td><td class="center">100%</td><td class="center">${esc(nota)}</td></tr>`;
             });
             document.getElementById('tabela-tecnicos-corpo').innerHTML = htmlTec;
 
             let htmlStatus = '';
-            data.status_totais.forEach(s => htmlStatus += `<tr><td style="text-transform: capitalize;">${s.status.replace('_', ' ')}</td><td class="center">${s.qtd}</td></tr>`);
+            data.status_totais.forEach(s => htmlStatus += `<tr><td style="text-transform: capitalize;">${esc(s.status.replace('_', ' '))}</td><td class="center">${esc(s.qtd)}</td></tr>`);
             document.getElementById('tabela-status-corpo').innerHTML = htmlStatus;
 
             document.getElementById('ultima-atualizacao').innerText = new Date().toLocaleTimeString('pt-BR');

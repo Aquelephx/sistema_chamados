@@ -27,7 +27,7 @@ $router->post('/chamados', [ChamadoController::class, 'store'], ['auth']);
 $router->get('/chamados/{id}', [ChamadoController::class, 'show'], ['auth']);
 $router->post('/chamados/{id}/atualizar', [ChamadoController::class, 'atualizar'], ['auth']);
 $router->post('/chamados/{id}/comentarios', [ChamadoController::class, 'comentar'], ['auth']);
-$router->post('/chamados/{id}/avaliar', [ChamadoController::class, 'avaliar']);
+$router->post('/chamados/{id}/avaliar', [ChamadoController::class, 'avaliar'], ['auth']);
 $router->get('/chamados/{id}/fechar', [ChamadoController::class, 'formFechar'], ['auth']);
 $router->post('/chamados/{id}/fechar', [ChamadoController::class, 'fechar'], ['auth']);
 $router->post('/chamados/{id}/fechar-solicitante', [ChamadoController::class, 'fecharPeloSolicitante'], ['auth']);
@@ -41,6 +41,7 @@ $router->get('/trocar-senha', [UsuarioController::class, 'formTrocarSenha'], ['a
 $router->post('/trocar-senha', [UsuarioController::class, 'trocarSenha'], ['auth']);
 $router->get('/meu-perfil', [UsuarioController::class, 'formPerfil'], ['auth']);
 $router->post('/meu-perfil', [UsuarioController::class, 'atualizarPerfil'], ['auth']);
+$router->post('/meu-perfil/remover-foto', [UsuarioController::class, 'removerFoto'], ['auth']);
 
 $router->get('/usuarios', [UsuarioController::class, 'index'], ['auth']);
 $router->post('/usuarios/{id}/atualizar', [UsuarioController::class, 'atualizar'], ['auth']);

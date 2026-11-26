@@ -15,7 +15,7 @@
         })();
     </script>
     <meta name="theme-color" content="#1d4a8f">
-    <title>CGTI - SEAD | Sistema de Chamados</title>
+    <title>SISATI - Sistema de Serviços e Atendimento de TI</title>
     <link rel="stylesheet" href="<?= \App\Core\Asset::url('/assets/css/auth.css') ?>">
 </head>
 <body>
@@ -24,8 +24,8 @@
         <!-- PAINEL ESQUERDO (Branding azul) -->
         <aside class="auth-brand">
             <div class="auth-brand-content">
-                <h1>Gestão de chamados, do jeito certo.</h1>
-                <p>Plataforma oficial de suporte técnico do CGTI/SEAD para abertura, atendimento e acompanhamento de chamados.</p>
+                <h1>SISATI</h1>
+                <p>Sistema de Serviços e Atendimento de Tecnologia da Informação do CGTI/SEAD: abertura, atendimento e acompanhamento de chamados de TI.</p>
                 <ul class="auth-features">
                     <li>
                         <span class="icon-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
@@ -41,7 +41,7 @@
                     </li>
                 </ul>
             </div>
-            <div class="auth-brand-footer">© <?= date('Y') ?> CGTI - SEAD. Todos os direitos reservados.</div>
+            <div class="auth-brand-footer">© <?= date('Y') ?> SISATI • CGTI/SEAD. Todos os direitos reservados.</div>
         </aside>
 
         <!-- PAINEL DIREITO (Fundo azul-acinzentado + cartão branco) -->
