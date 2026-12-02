@@ -4,6 +4,7 @@ use App\Controllers\AuthController;
 use App\Controllers\ChamadoController;
 use App\Controllers\UsuarioController;
 use App\Controllers\LocalizacaoController;
+use App\Controllers\SecretariaController;
 use App\Controllers\EquipamentoController;
 use App\Controllers\AnexoController;
 use App\Controllers\ApiController;
@@ -47,6 +48,12 @@ $router->get('/usuarios', [UsuarioController::class, 'index'], ['auth']);
 $router->post('/usuarios/{id}/atualizar', [UsuarioController::class, 'atualizar'], ['auth']);
 $router->post('/usuarios/{id}/resetar-senha', [UsuarioController::class, 'resetarSenha'], ['auth']);
 $router->post('/usuarios/{id}/status', [UsuarioController::class, 'alterarStatus'], ['auth']);
+
+$router->get('/secretarias', [SecretariaController::class, 'index'], ['auth']);
+$router->get('/secretarias/novo', [SecretariaController::class, 'create'], ['auth']);
+$router->post('/secretarias', [SecretariaController::class, 'store'], ['auth']);
+$router->post('/secretarias/{id}/status', [SecretariaController::class, 'alterarStatus'], ['auth']);
+$router->post('/secretarias/{id}/excluir', [SecretariaController::class, 'destroy'], ['auth']);
 
 $router->get('/locais', [LocalizacaoController::class, 'index'], ['auth']);
 $router->get('/locais/novo', [LocalizacaoController::class, 'create'], ['auth']);

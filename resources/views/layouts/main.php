@@ -37,6 +37,7 @@
                 <a href="<?= \App\Core\Url::to('/painel') ?>" target="_blank">Painel TV</a>
             <?php endif; ?>
             <?php if (\App\Core\Auth::isAdmin()): ?>
+                <a href="<?= \App\Core\Url::to('/secretarias') ?>">Secretarias</a>
                 <a href="<?= \App\Core\Url::to('/locais') ?>">Locais</a>
                 <a href="<?= \App\Core\Url::to('/equipamentos') ?>">Equipamentos</a>
                 <a href="<?= \App\Core\Url::to('/usuarios') ?>">Usuários</a>

@@ -2394,3 +2394,199 @@ html.dark-mode {
 @media (prefers-reduced-motion: reduce) {
     .alerta { animation: none; }
 }
+
+
+/* =========================================================
+   25. TABELAS CENTRALIZADAS E TELA DE USUÁRIOS
+   ========================================================= */
+
+/* Botões pequenos usados nas tabelas administrativas. */
+.btn-mini {
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.btn-mini.ok {
+    background: var(--verde);
+}
+
+.btn-mini.aviso {
+    background: var(--laranja);
+}
+
+/* Bloco de identificação do usuário: avatar + nome + e-mail. */
+.usr-id {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+}
+
+.usr-avatar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--principal);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.usr-dados {
+    min-width: 0;
+}
+
+.usr-dados b {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.usr-dados small {
+    display: block;
+    color: var(--cinza);
+    overflow-wrap: anywhere;
+}
+
+.usr-voce {
+    margin-left: 4px;
+    color: var(--link);
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+/* Formulário de perfil / secretaria / local. */
+.usr-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.usr-form label {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--cinza);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.usr-form .usr-salvar {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-width: 140px;
+}
+
+.usr-perfil-fixo {
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+/* Linha de ações. */
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.acoes form {
+    margin: 0;
+}
+
+.usr-inativo {
+    opacity: .6;
+}
+
+@media (min-width: 701px) {
+
+    /* Centraliza títulos e conteúdo de TODAS as tabelas do sistema. */
+    .tabela th,
+    .tabela td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .tabela table td {
+        vertical-align: middle;
+    }
+
+    /* Formulários dentro das células de ação: tamanho do conteúdo, sem esticar. */
+    .tabela table td[data-label="Ações"] form {
+        width: auto;
+        max-width: none;
+        margin-top: 0;
+    }
+
+    .tabela table td[data-label="Ações"] > div {
+        justify-content: center;
+        margin-top: 0;
+    }
+
+    /* Formulário de usuários: grade em vez da linha única espremida. */
+    .tabela table td .usr-form {
+        display: grid;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .tabela table td .usr-form button[type="submit"] {
+        padding: 0 16px;
+    }
+
+    .usr-id {
+        justify-content: flex-start;
+        padding-left: 8px;
+    }
+}
+
+@media (max-width: 700px) {
+    .usr-id {
+        width: 100%;
+    }
+
+    .usr-form {
+        grid-template-columns: 1fr;
+        width: 100%;
+    }
+
+    .usr-form .usr-salvar {
+        justify-self: stretch;
+    }
+
+    .acoes {
+        width: 100%;
+    }
+
+    .acoes form {
+        flex: 1;
+    }
+
+    .acoes .btn-mini {
+        width: 100%;
+    }
+}
+
+html.dark-mode .usr-dados small,
+html.dark-mode .usr-form label {
+    color: #94a3b8;
+}
+
+/* Texto do select alinhado à esquerda, com espaço para a seta. */
+.tabela .usr-form select {
+    padding-right: 30px;
+    text-align: left;
+    text-align-last: left;
+}

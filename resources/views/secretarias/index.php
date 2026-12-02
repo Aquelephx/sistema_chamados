@@ -45,7 +45,7 @@
                         <?php endif; ?>
                     </td>
                     <td data-label="Ações">
-                        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                        <div style="display: flex; gap: 8px; justify-content: center;">
                             <form method="POST" action="<?= \App\Core\Url::to('/secretarias/' . $s->id . '/status') ?>" style="margin: 0;">
                                 <?= \App\Core\Csrf::field() ?>
                                 <?php if ($s->ativo === 1): ?>
