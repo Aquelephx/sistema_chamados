@@ -21,7 +21,11 @@
         "setup": "@php bin/setup.php",
         "serve": [
             "Composer\\Config::disableProcessTimeout",
+<<<<<<< HEAD
             "@php -S localhost:8000 -t public public/router.php"
+=======
+            "@php -S localhost:8000 -t public public/index.php"
+>>>>>>> 50264090d022432fc4fc838c1eca7027efe57724
         ]
     }
 }
