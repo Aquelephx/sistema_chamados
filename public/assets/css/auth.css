@@ -786,3 +786,13 @@ html.dark-mode .alert-success { background: rgba(34, 197, 94, .12); color: #86ef
 html.dark-mode .lembrar { color: #e2e8f0; }
 html.dark-mode .lembrar small { color: #94a3b8; }
 html.dark-mode .lembrar input { accent-color: #60a5fa; }
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button {
+    visibility: hidden;
+    display: none !important;
+    pointer-events: none;
+}

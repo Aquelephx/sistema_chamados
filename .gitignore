@@ -1,19 +1,30 @@
+# ---------- Dependências ----------
 /vendor/
+composer.phar
 
+# ---------- Configuração local e segredos ----------
 .env
 .env.*
 !.env.example
 
-/storage/logs/*
-/storage/cache/*
-/storage/uploads/*
+# ---------- Arquivos enviados pelos usuários ----------
+# A pasta é criada sozinha pelo sistema ao enviar a primeira foto de perfil
+/public/assets/avatars/
+
+# ---------- Logs e cache ----------
 *.log
 
-/public/assets/avatars/*
-!/public/assets/avatars/.gitkeep
+# ---------- Banco de dados (backups e dumps) ----------
+/database/backup*
+/database/*.dump
+*.sql.gz
 
-/tests/manual/
+# ---------- Pacotes e arquivos compactados ----------
+*.zip
+*.rar
+*.7z
 
+# ---------- Temporários e sobras de edição ----------
 *.bak
 *.bak[0-9]*
 *.orig
@@ -22,13 +33,7 @@
 *.tmp
 *~
 
-/database/backup*
-/database/*.dump
-*.sql.gz
-*.zip
-*.rar
-*.7z
-
+# ---------- Editores e sistema operacional ----------
 .idea/
 .vscode/
 *.sublime-project
@@ -37,5 +42,6 @@
 Thumbs.db
 desktop.ini
 
+# ---------- Ferramentas de desenvolvimento ----------
 .phpunit.result.cache
 .php-cs-fixer.cache
