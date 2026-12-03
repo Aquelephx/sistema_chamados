@@ -40,7 +40,9 @@ class AnexoService
             }
 
             if ($file['error'] !== UPLOAD_ERR_OK) {
-                $erros[] = "Erro no upload do arquivo {$file['name']}.";
+                $erros[] = in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                    ? "A imagem {$file['name']} é grande demais para o servidor."
+                    : "Erro no upload do arquivo {$file['name']}.";
                 continue;
             }
 
@@ -73,6 +75,9 @@ class AnexoService
                 continue;
             }
 
+            // Fotos de câmera guardam a rotação no EXIF; sem isto elas ficariam deitadas/de cabeça para baixo.
+            $image = $this->corrigirOrientacao($image, $file['tmp_name'], $mime);
+
             $largura = imagesx($image);
             $altura = imagesy($image);
             $maxSize = 1000;
@@ -89,6 +94,13 @@ class AnexoService
                 imagedestroy($image);
                 $image = $novaImagem;
             }
+
+            // Fundo branco: PNG/WebP com transparência não vira preto ao converter para JPEG.
+            $flat = imagecreatetruecolor(imagesx($image), imagesy($image));
+            imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
+            imagecopy($flat, $image, 0, 0, 0, 0, imagesx($image), imagesy($image));
+            imagedestroy($image);
+            $image = $flat;
 
             ob_start();
             imagejpeg($image, null, 70);
@@ -113,5 +125,25 @@ class AnexoService
         }
 
         return Result::error(implode(' ', $erros));
+    }
+
+    /** Aplica a rotação EXIF (só JPEG, e só se a extensão exif existir). */
+    private function corrigirOrientacao(\GdImage $image, string $caminho, string $mime): \GdImage
+    {
+        if ($mime !== 'image/jpeg' || !function_exists('exif_read_data')) {
+            return $image;
+        }
+        $exif = @exif_read_data($caminho);
+        $orientacao = (int) ($exif['Orientation'] ?? 1);
+        $graus = [3 => 180, 6 => -90, 8 => 90][$orientacao] ?? 0;
+        if ($graus === 0) {
+            return $image;
+        }
+        $girada = imagerotate($image, $graus, 0);
+        if ($girada === false) {
+            return $image;
+        }
+        imagedestroy($image);
+        return $girada;
     }
 }

@@ -26,10 +26,13 @@ USE sistema_chamados;
 -- secretarias
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS secretarias (
-    id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nome  VARCHAR(150) NOT NULL,
-    ativo TINYINT(1)   NOT NULL DEFAULT 1,
+    id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    -- numero: sequência própria (1, 2, 3...), independente do id interno; é o que aparece nas URLs
+    numero INT UNSIGNED NOT NULL,
+    nome   VARCHAR(150) NOT NULL,
+    ativo  TINYINT(1)   NOT NULL DEFAULT 1,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_secretarias_numero (numero),
     UNIQUE KEY uq_secretarias_nome (nome)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -61,12 +64,19 @@ CREATE TABLE IF NOT EXISTS usuarios (
     trocar_senha   TINYINT(1)   NOT NULL DEFAULT 0,
     pediu_senha_em DATETIME     DEFAULT NULL,
     ativo          TINYINT(1)   NOT NULL DEFAULT 1,
+    -- cadastros pelo formulário entram 'pendente'; só 'aprovado' consegue entrar
+    status_aprovacao ENUM('pendente','aprovado','rejeitado') NOT NULL DEFAULT 'aprovado',
+    aprovado_em    DATETIME     DEFAULT NULL,
+    aprovado_por   INT UNSIGNED DEFAULT NULL,
     criado_em      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     foto           VARCHAR(255) DEFAULT NULL,
     bio            VARCHAR(500) DEFAULT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_usuarios_email (email),
     KEY idx_usuarios_perfil_ativo (perfil, ativo),
+    KEY idx_usuarios_aprovacao (status_aprovacao),
+    CONSTRAINT fk_usuarios_aprovado_por FOREIGN KEY (aprovado_por)
+        REFERENCES usuarios (id) ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT fk_usuarios_secretaria FOREIGN KEY (secretaria_id)
         REFERENCES secretarias (id) ON DELETE SET NULL ON UPDATE CASCADE,
     CONSTRAINT fk_usuarios_localizacao FOREIGN KEY (localizacao_id)
@@ -264,7 +274,7 @@ CREATE TABLE IF NOT EXISTS tentativas_login (
 INSERT IGNORE INTO sla_prazos (prioridade, prazo_horas) VALUES
     ('baixa', 24), ('media', 12), ('alta', 8), ('urgente', 4);
 
-INSERT IGNORE INTO secretarias (nome) VALUES ('SEAD');
+INSERT IGNORE INTO secretarias (numero, nome) VALUES (1, 'SEAD');
 
 INSERT IGNORE INTO localizacoes (secretaria_id, nome)
     SELECT id, 'CPD' FROM secretarias WHERE nome = 'SEAD'

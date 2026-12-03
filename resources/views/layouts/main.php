@@ -31,20 +31,31 @@
         </div>
 
         <nav class="menu-suspenso" id="menu-suspenso">
-            <a href="<?= \App\Core\Url::to('/chamados') ?>">Início</a>
+            <?php if (!\App\Core\Auth::user()->estaAprovado()): ?>
+                <?php /* conta pendente: só a tela de espera e sair */ ?>
+                <a href="<?= \App\Core\Url::to('/aguardando-aprovacao') ?>">Início</a>
+                <a href="<?= \App\Core\Url::to('/logout') ?>" class="sair">Sair</a>
+            <?php else: ?>
+            <?php if (\App\Core\Auth::user()->perfil === 'painel'): ?>
+                <a href="<?= \App\Core\Url::to('/painel') ?>">Painel</a>
+                <a href="<?= \App\Core\Url::to('/relatorios') ?>">Relatórios</a>
+            <?php else: ?>
+                <a href="<?= \App\Core\Url::to('/chamados') ?>">Início</a>
+            <?php endif; ?>
             <?php if (in_array(\App\Core\Auth::user()->perfil, ['admin', 'tecnico'])): ?>
                 <a href="<?= \App\Core\Url::to('/relatorios') ?>">Relatórios</a>
                 <a href="<?= \App\Core\Url::to('/painel') ?>" target="_blank">Painel TV</a>
             <?php endif; ?>
             <?php if (\App\Core\Auth::isAdmin()): ?>
                 <a href="<?= \App\Core\Url::to('/secretarias') ?>">Secretarias</a>
-                <a href="<?= \App\Core\Url::to('/locais') ?>">Locais</a>
                 <a href="<?= \App\Core\Url::to('/equipamentos') ?>">Equipamentos</a>
-                <a href="<?= \App\Core\Url::to('/usuarios') ?>">Usuários</a>
+                <?php $nPend = (new \App\Repositories\UsuarioRepository())->countPendentes(); ?>
+                <a href="<?= \App\Core\Url::to('/usuarios') ?>">Usuários<?= $nPend > 0 ? ' (' . $nPend . ' pendente' . ($nPend > 1 ? 's' : '') . ')' : '' ?></a>
             <?php endif; ?>
             <a href="<?= \App\Core\Url::to('/meu-perfil') ?>">Meu Perfil</a>
             <a href="<?= \App\Core\Url::to('/trocar-senha') ?>">Trocar Senha</a>
             <a href="<?= \App\Core\Url::to('/logout') ?>" class="sair">Sair</a>
+            <?php endif; ?>
         </nav>
     </header>
 
@@ -76,7 +87,7 @@
     <script src="<?= \App\Core\Asset::url('/assets/js/menu.js') ?>"></script>
     <script src="<?= \App\Core\Asset::url('/assets/js/selects.js') ?>"></script>
     <script src="<?= \App\Core\Asset::url('/assets/js/historico.js') ?>"></script>
-    <?php if (in_array(\App\Core\Auth::user()->perfil, ['tecnico', 'admin'])): ?>
+    <?php if (in_array(\App\Core\Auth::user()->perfil, ['tecnico', 'admin']) && \App\Core\Auth::user()->estaAprovado()): ?>
         <script src="<?= \App\Core\Asset::url('/assets/js/notificacao.js') ?>"></script>
     <?php endif; ?>
 </body>

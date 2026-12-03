@@ -72,13 +72,15 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                         Tirar foto agora
                     </label>
-                    <input type="file" id="foto-camera" name="fotos[]" accept="image/*" capture="environment" style="display:none;" class="foto-input">
+                    <input type="file" id="foto-camera" accept="image/*" capture="environment" class="foto-input foto-oculto">
 
                     <label for="foto-galeria" class="foto-btn">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                         Escolher da galeria
                     </label>
-                    <input type="file" id="foto-galeria" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" class="foto-input">
+                    <input type="file" id="foto-galeria" accept="image/*" multiple class="foto-input foto-oculto">
+                    <!-- único campo enviado ao servidor; preenchido pelo foto-previews.js -->
+                    <input type="file" id="fotos-saida" name="fotos[]" multiple class="foto-oculto" tabindex="-1" aria-hidden="true">
 
                     <div class="foto-previews" id="foto-previews"></div>
                     <div class="foto-contador" id="foto-contador"></div>
@@ -214,5 +216,5 @@
         btnEnviar.disabled = true; btnEnviar.innerHTML = 'Abrindo...'; btnEnviar.style.opacity = '0.7';
     });
 
-    initFotoPreviews({ inputSelector: '.foto-input', containerId: 'foto-previews', contadorId: 'foto-contador', maxFotos: 5 });
+    initFotoPreviews({ inputSelector: '.foto-input', saidaId: 'fotos-saida', containerId: 'foto-previews', contadorId: 'foto-contador', maxFotos: 5 });
 </script>

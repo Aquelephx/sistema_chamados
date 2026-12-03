@@ -20,6 +20,9 @@ class UsuarioRepository extends AbstractRepository
         'perfil',
         'trocar_senha',
         'ativo',
+        'status_aprovacao',
+        'aprovado_em',
+        'aprovado_por',
         'pediu_senha_em',
         'foto',
         'bio'
@@ -36,15 +39,50 @@ class UsuarioRepository extends AbstractRepository
         return (new Usuario())->fromArray($row);
     }
 
-    public function countAll(): int
+    public function countPendentes(): int
     {
-        return (int) $this->db->query("SELECT COUNT(*) FROM {$this->table}")->fetchColumn();
+        return (int) $this->db->query("SELECT COUNT(*) FROM {$this->table} WHERE status_aprovacao = 'pendente'")->fetchColumn();
     }
 
-    public function getAllPaginated(int $limit, int $offset): array
+    /** Monta o WHERE da busca (nome/e-mail) e do filtro de situação. Sempre com parâmetros ligados. */
+    private function filtroWhere(string $busca, string $situacao): array
     {
-        $sql = "SELECT * FROM {$this->table} ORDER BY ativo DESC, nome ASC LIMIT {$limit} OFFSET {$offset}";
-        $stmt = $this->db->query($sql);
+        $where = [];
+        $params = [];
+
+        if ($busca !== '') {
+            // Escapa % e _ para a pessoa poder buscar esses caracteres literalmente.
+            $like = '%' . addcslashes($busca, '\\%_') . '%';
+            $where[] = "(nome LIKE :b1 OR email LIKE :b2)";
+            $params['b1'] = $like;
+            $params['b2'] = $like;
+        }
+
+        switch ($situacao) {
+            case 'pendente':  $where[] = "status_aprovacao = 'pendente'"; break;
+            case 'aprovado':  $where[] = "status_aprovacao = 'aprovado' AND ativo = 1"; break;
+            case 'rejeitado': $where[] = "status_aprovacao = 'rejeitado'"; break;
+            case 'inativo':   $where[] = "ativo = 0"; break;
+        }
+
+        return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
+    }
+
+    public function countAll(string $busca = '', string $situacao = ''): int
+    {
+        [$where, $params] = $this->filtroWhere($busca, $situacao);
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM {$this->table} {$where}");
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getAllPaginated(int $limit, int $offset, string $busca = '', string $situacao = ''): array
+    {
+        [$where, $params] = $this->filtroWhere($busca, $situacao);
+        $limit = max(1, $limit);
+        $offset = max(0, $offset);
+        $stmt = $this->db->prepare("SELECT * FROM {$this->table} {$where} ORDER BY (status_aprovacao = 'pendente') DESC, ativo DESC, nome ASC LIMIT {$limit} OFFSET {$offset}");
+        $stmt->execute($params);
         $rows = $stmt->fetchAll();
 
         $usuarios = [];

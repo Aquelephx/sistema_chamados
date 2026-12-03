@@ -31,14 +31,23 @@ class Auth
         $repo = new UsuarioRepository();
         $usuario = $repo->find($id);
 
-        // Se o usuário foi desativado no meio da sessão, derruba o login.
-        if ($usuario === null || $usuario->ativo !== 1) {
+        // Se o usuário foi desativado (ou teve a aprovação revogada) no meio da sessão, derruba o login.
+        if ($usuario === null || !$usuario->podeAcessar()) {
             Session::logout();
             return null;
         }
 
         self::$usuarioLogado = $usuario;
         return $usuario;
+    }
+
+    /** Página inicial conforme o perfil/estado (pendente cai na tela de espera). */
+    public static function homeUrl(): string
+    {
+        $u = self::user();
+        if ($u === null) { return '/login'; }
+        if (!$u->estaAprovado()) { return '/aguardando-aprovacao'; }
+        return $u->perfil === 'painel' ? '/painel' : '/chamados';
     }
 
     public static function check(): bool

@@ -2,7 +2,7 @@
 
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
     <h1>Gerenciar Usuários</h1>
-    <span style="color: var(--texto-suave); font-size: 0.9rem;"><?= $total ?> usuário(s) cadastrado(s)</span>
+    <span style="color: var(--texto-suave); font-size: 0.9rem;"><?= $total ?> usuário(s) <?= (!empty($busca) || !empty($situacao)) ? 'encontrado(s)' : 'cadastrado(s)' ?></span>
 </div>
 
 <?php if ($sucesso = \App\Core\Session::getFlash('sucesso')): ?>
@@ -25,6 +25,28 @@
     <div class="aviso" style="background:var(--info-bg); border-color:var(--info-borda); color:var(--azul-texto); margin-bottom: 15px;"><b><?= $pendentes ?> pedido(s) de nova senha.</b></div>
 <?php endif; ?>
 
+<?php if (!empty($aguardandoAprovacao)): ?>
+    <div class="aviso" style="background:var(--alerta-bg); border-color:var(--laranja); color:var(--alerta-texto); margin-bottom: 15px;"><b><?= (int) $aguardandoAprovacao ?> cadastro(s) aguardando aprovação.</b> Eles aparecem primeiro na lista.</div>
+<?php endif; ?>
+
+<form method="GET" action="<?= \App\Core\Url::to('/usuarios') ?>" class="filtros cartao-pg" role="search">
+    <input type="search" name="busca" placeholder="Buscar por nome ou e-mail..." value="<?= htmlspecialchars($busca ?? '') ?>" maxlength="100" aria-label="Buscar usuário">
+    <div class="filtros-linha">
+        <select name="situacao" aria-label="Filtrar por situação">
+            <option value="">Todas as situações</option>
+            <?php foreach (['pendente' => 'Aguardando aprovação', 'aprovado' => 'Aprovados', 'rejeitado' => 'Rejeitados', 'inativo' => 'Desativados'] as $val => $rot): ?>
+                <option value="<?= $val ?>" <?= ($situacao ?? '') === $val ? 'selected' : '' ?>><?= $rot ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="filtros-botoes">
+        <button type="submit">Buscar</button>
+        <?php if (!empty($busca) || !empty($situacao)): ?>
+            <a href="<?= \App\Core\Url::to('/usuarios') ?>" class="limpar">Limpar</a>
+        <?php endif; ?>
+    </div>
+</form>
+
 <div class="tabela cartoes">
     <table>
         <thead>
@@ -36,9 +58,13 @@
             </tr>
         </thead>
         <tbody>
+            <?php if (empty($usuarios)): ?>
+                <tr><td colspan="5" style="text-align:center;">Nenhum usuário encontrado.</td></tr>
+            <?php endif; ?>
             <?php foreach ($usuarios as $u): ?>
                 <?php $ehVoce = $u->id === \App\Core\Auth::id(); ?>
-                <tr class="<?= !$u->ativo ? 'usr-inativo' : '' ?>">
+                <?php $aprovado = $u->status_aprovacao === 'aprovado'; ?>
+                <tr class="<?= (!$u->ativo || !$aprovado) ? 'usr-inativo' : '' ?>">
                     <td data-label="Usuário">
                         <div class="usr-id">
                             <span class="usr-avatar" aria-hidden="true"><?= htmlspecialchars(mb_substr($u->nome, 0, 1)) ?></span>
@@ -91,7 +117,11 @@
                     </td>
 
                     <td data-label="Status">
-                        <?php if ($u->pediu_senha_em && $u->ativo): ?>
+                        <?php if ($u->status_aprovacao === 'pendente'): ?>
+                            <span class="badge s-em_andamento">Aguardando aprovação</span>
+                        <?php elseif ($u->status_aprovacao === 'rejeitado'): ?>
+                            <span class="badge s-fechado">Rejeitado</span>
+                        <?php elseif ($u->pediu_senha_em && $u->ativo): ?>
                             <span class="badge s-em_andamento">Pediu senha</span>
                         <?php elseif ($u->ativo): ?>
                             <span class="badge s-resolvido">Ativo</span>
@@ -102,7 +132,20 @@
 
                     <td data-label="Ações">
                         <div class="acoes">
-                            <?php if (!$u->ativo): ?>
+                            <?php if (!$aprovado && !$ehVoce): ?>
+                                <?php if ($u->status_aprovacao === 'pendente' || $u->status_aprovacao === 'rejeitado'): ?>
+                                    <form method="POST" action="<?= \App\Core\Url::to('/usuarios/' . $u->id . '/aprovar') ?>">
+                                        <?= \App\Core\Csrf::field() ?>
+                                        <button type="submit" class="btn-mini ok">Aprovar</button>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if ($u->status_aprovacao === 'pendente'): ?>
+                                    <form method="POST" action="<?= \App\Core\Url::to('/usuarios/' . $u->id . '/rejeitar') ?>" data-confirmar="Rejeitar este cadastro? A pessoa não poderá entrar.">
+                                        <?= \App\Core\Csrf::field() ?>
+                                        <button type="submit" class="btn-mini perigo">Rejeitar</button>
+                                    </form>
+                                <?php endif; ?>
+                            <?php elseif (!$u->ativo): ?>
                                 <form method="POST" action="<?= \App\Core\Url::to('/usuarios/' . $u->id . '/status') ?>">
                                     <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="acao" value="ativar">
@@ -131,12 +174,13 @@
 </div>
 
 <?php if ($totalPaginas > 1): ?>
+<?php $qs = fn(int $p) => '?' . http_build_query(array_filter(['busca' => $busca ?? '', 'situacao' => $situacao ?? '', 'page' => $p], fn($x) => $x !== '')); ?>
 <div class="paginacao">
-    <a href="?page=<?= $pagina - 1 ?>" class="<?= $pagina <= 1 ? 'desabilitado' : '' ?>">&laquo; Anterior</a>
+    <a href="<?= htmlspecialchars($qs($pagina - 1)) ?>" class="<?= $pagina <= 1 ? 'desabilitado' : '' ?>">&laquo; Anterior</a>
     <?php for ($i = 1; $i <= $totalPaginas; $i++): ?>
         <?php if ($i == $pagina): ?><span class="atual"><?= $i ?></span>
-        <?php else: ?><a href="?page=<?= $i ?>"><?= $i ?></a><?php endif; ?>
+        <?php else: ?><a href="<?= htmlspecialchars($qs($i)) ?>"><?= $i ?></a><?php endif; ?>
     <?php endfor; ?>
-    <a href="?page=<?= $pagina + 1 ?>" class="<?= $pagina >= $totalPaginas ? 'desabilitado' : '' ?>">Próxima &raquo;</a>
+    <a href="<?= htmlspecialchars($qs($pagina + 1)) ?>" class="<?= $pagina >= $totalPaginas ? 'desabilitado' : '' ?>">Próxima &raquo;</a>
 </div>
 <?php endif; ?>

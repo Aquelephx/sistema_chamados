@@ -2590,3 +2590,12 @@ html.dark-mode .usr-form label {
     text-align: left;
     text-align-last: left;
 }
+
+/* Campos de arquivo escondidos de forma acessível (display:none bloqueia a câmera em alguns navegadores móveis) */
+.foto-oculto {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}

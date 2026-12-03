@@ -52,6 +52,7 @@
         </main>
     </div>
     <script src="<?= \App\Core\Asset::url('/assets/js/tema.js') ?>"></script>
+    <script src="<?= \App\Core\Asset::url('/assets/js/senha-toggle.js') ?>"></script>
     <script src="<?= \App\Core\Asset::url('/assets/js/selects.js') ?>"></script>
     <script src="<?= \App\Core\Asset::url('/assets/js/cadastro.js') ?>"></script>
 </body>

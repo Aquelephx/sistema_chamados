@@ -18,6 +18,10 @@
                 </a>
             <?php endif; ?>
             
+            <?php if ($usuario->perfil === 'painel'): ?>
+                <a href="<?= \App\Core\Url::to('/relatorios') ?>" class="btn-voltar-painel">Relatórios</a>
+            <?php endif; ?>
+
             <div class="header-titulo">
                 <h1>PAINEL DE GESTÃO — SUPORTE DE T.I.</h1>
                 <span class="subtitulo">Coordenação de Gestão de Tecnologia e Inovação • Central de Atendimento à Suporte de TI</span>

@@ -86,6 +86,36 @@ class UsuarioService
         return Result::ok($novaSenha);
     }
 
+    /**
+     * Decisão do administrador sobre uma conta: 'aprovado' ou 'rejeitado'.
+     * Rejeitar também derruba sessões "lembradas"; aprovar libera o login na hora.
+     */
+    public function decidirAprovacao(int $usuarioId, string $decisao, int $adminId): Result
+    {
+        if (!in_array($decisao, ['aprovado', 'rejeitado'], true)) {
+            return Result::error('Decisão inválida.');
+        }
+        $usuario = $this->repo->find($usuarioId);
+        if (!$usuario) {
+            return Result::error('Usuário não encontrado.');
+        }
+        if ($usuario->status_aprovacao === $decisao) {
+            return Result::error($decisao === 'aprovado' ? 'Esta conta já está aprovada.' : 'Esta conta já está rejeitada.');
+        }
+
+        Database::transaction(function (\PDO $pdo) use ($usuarioId, $decisao, $adminId) {
+            $pdo->prepare("UPDATE usuarios SET status_aprovacao = ?, aprovado_em = ?, aprovado_por = ? WHERE id = ?")
+                ->execute([$decisao, date('Y-m-d H:i:s'), $adminId, $usuarioId]);
+            if ($decisao === 'rejeitado') {
+                $pdo->prepare("DELETE FROM sessoes_lembradas WHERE usuario_id = ?")->execute([$usuarioId]);
+            }
+        });
+
+        return Result::ok($decisao === 'aprovado'
+            ? 'Conta aprovada. A pessoa já pode entrar no sistema.'
+            : 'Cadastro rejeitado. A pessoa não consegue entrar.');
+    }
+
     public function alterarStatus(int $usuarioId, bool $ativar): Result
     {
         $usuario = $this->repo->find($usuarioId);

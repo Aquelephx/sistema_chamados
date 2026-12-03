@@ -21,7 +21,7 @@ class AuthController
     public function showLogin(Request $request): string
     {
         if (Auth::check()) {
-            Url::redirect(Auth::user()->perfil === 'painel' ? '/painel' : '/chamados');
+            Url::redirect(Auth::homeUrl());
             exit;
         }
         return View::render('auth.login', [], 'layouts.auth');
@@ -56,13 +56,23 @@ class AuthController
             $lembrar->lembrar($resultado->data->id);
         }
 
-        Url::redirect($resultado->data->perfil === 'painel' ? '/painel' : '/chamados');
+        $u = $resultado->data;
+        Url::redirect(!$u->estaAprovado() ? '/aguardando-aprovacao' : ($u->perfil === 'painel' ? '/painel' : '/chamados'));
         exit;
+    }
+
+    /** Tela de espera: conta pendente entra, mas não acessa o resto até um admin aprovar. */
+    public function aguardandoAprovacao(Request $request): string
+    {
+        if (Auth::user()->estaAprovado()) {
+            Url::redirect(Auth::homeUrl()); exit;
+        }
+        return View::render('auth.aguardando', ['usuario' => Auth::user()], 'layouts.main');
     }
 
     public function showCadastro(Request $request): string
     {
-        if (Auth::check()) { Url::redirect('/chamados'); exit; }
+        if (Auth::check()) { Url::redirect(Auth::homeUrl()); exit; }
 
         $secRepo = new SecretariaRepository();
         $locRepo = new LocalizacaoRepository();
@@ -114,13 +124,13 @@ class AuthController
         ], 'layouts.auth');
     }
 
-    return View::render('auth.login', ['sucesso' => 'Conta criada com sucesso! Faça login.'], 'layouts.auth');
+    return View::render('auth.login', ['sucesso' => $resultado->data], 'layouts.auth');
 }
         
 
     public function showEsqueci(Request $request): string
     {
-        if (Auth::check()) { Url::redirect('/chamados'); exit; }
+        if (Auth::check()) { Url::redirect(Auth::homeUrl()); exit; }
         return View::render('auth.esqueci', [], 'layouts.auth');
     }
 

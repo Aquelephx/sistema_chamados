@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof initFotoPreviews === 'function') {
         initFotoPreviews({ 
             inputSelector: '.foto-input-anexo', 
+            saidaId: 'anexo-saida',
             containerId: 'anexo-previews', 
             contadorId: 'anexo-contador', 
             maxFotos: 5 

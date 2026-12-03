@@ -74,7 +74,7 @@ class LembrarService
 
         // Conta desativada nesse meio tempo? Não entra.
         $usuario = (new UsuarioRepository())->find((int) $registro['usuario_id']);
-        if ($usuario === null || $usuario->ativo !== 1) {
+        if ($usuario === null || !$usuario->podeAcessar()) {
             $this->repo->deletarPorSeletor($seletor);
             $this->apagarCookie();
             return false;

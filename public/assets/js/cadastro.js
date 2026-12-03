@@ -27,32 +27,12 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(filtrarLocais, 50); // Delay para o selects.js montar
     }
 
-    // --- 2. OLHO DA SENHA E BARRA DE FORÇA ---
+    // --- 2. BARRA DE FORÇA DA SENHA (o olho fica em senha-toggle.js) ---
     const inputSenha = document.getElementById('senha-cadastro');
     
     if (inputSenha) {
-        // Achar o botão do olho perto do input
-        const wrapper = inputSenha.closest('.field-input-wrap');
-        const btnToggle = wrapper ? wrapper.querySelector('.field-toggle') : null;
         const fill = document.getElementById('pwd-fill');
         const txt = document.getElementById('pwd-text');
-
-        // Ação de clicar no olho
-        if (btnToggle) {
-            btnToggle.addEventListener('click', function() {
-                const eye = this.querySelector('.icon-eye');
-                const eyeOff = this.querySelector('.icon-eye-off');
-                if (inputSenha.type === 'password') {
-                    inputSenha.type = 'text'; 
-                    eye.style.display = 'none'; 
-                    eyeOff.style.display = 'block';
-                } else {
-                    inputSenha.type = 'password'; 
-                    eye.style.display = 'block'; 
-                    eyeOff.style.display = 'none';
-                }
-            });
-        }
 
         // Ação de digitar na senha (atualiza a barrinha)
         inputSenha.addEventListener('input', function() {

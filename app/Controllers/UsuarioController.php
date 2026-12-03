@@ -29,24 +29,31 @@ class UsuarioController
         $pagina = max(1, (int) $request->query('page', 1));
         $porPagina = 10;
         
-        $total = $repo->countAll();
+        $busca = mb_substr(trim((string) $request->query('busca', '')), 0, 100);
+        $situacao = (string) $request->query('situacao', '');
+        if (!in_array($situacao, ['pendente', 'aprovado', 'rejeitado', 'inativo'], true)) { $situacao = ''; }
+
+        $total = $repo->countAll($busca, $situacao);
         $totalPaginas = max(1, (int) ceil($total / $porPagina));
         if ($pagina > $totalPaginas) $pagina = $totalPaginas;
         
         $offset = ($pagina - 1) * $porPagina;
-        $usuarios = $repo->getAllPaginated($porPagina, $offset);
+        $usuarios = $repo->getAllPaginated($porPagina, $offset, $busca, $situacao);
 
         // FIX: conta pendentes no banco inteiro, não só na página atual
         $pendentes = (int) Database::connection()
-            ->query("SELECT COUNT(*) FROM usuarios WHERE ativo = 1 AND pediu_senha_em IS NOT NULL")
+            ->query("SELECT COUNT(*) FROM usuarios WHERE ativo = 1 AND status_aprovacao = 'aprovado' AND pediu_senha_em IS NOT NULL")
             ->fetchColumn();
 
         return View::render('usuarios.index', [
             'usuarios' => $usuarios, 
             'pendentes' => $pendentes,
+            'aguardandoAprovacao' => $repo->countPendentes(),
             'pagina' => $pagina, 
             'totalPaginas' => $totalPaginas, 
             'total' => $total,
+            'busca' => $busca,
+            'situacao' => $situacao,
             'secretarias' => $secRepo->all(),
             'locais' => $locRepo->all()
         ], 'layouts.main');
@@ -92,6 +99,33 @@ class UsuarioController
 
         Session::flash('sucesso', 'Usuário atualizado.');
         Url::redirect('/usuarios'); exit;
+    }
+
+    public function decidirAprovacao(Request $request, string $id, string $decisao): void
+    {
+        if (!Auth::isAdmin() || !Csrf::validate($request->input('_token'))) {
+            Url::redirect('/usuarios'); exit;
+        }
+
+        $usuarioId = (int) $id;
+        if ($usuarioId === Auth::id()) {
+            Session::flash('erro', 'Você não pode alterar a aprovação da própria conta.');
+            Url::redirect('/usuarios'); exit;
+        }
+
+        $res = (new UsuarioService())->decidirAprovacao($usuarioId, $decisao, (int) Auth::id());
+        Session::flash($res->success ? 'sucesso' : 'erro', $res->success ? $res->data : $res->error);
+        Url::redirect('/usuarios'); exit;
+    }
+
+    public function aprovar(Request $request, string $id): void
+    {
+        $this->decidirAprovacao($request, $id, 'aprovado');
+    }
+
+    public function rejeitar(Request $request, string $id): void
+    {
+        $this->decidirAprovacao($request, $id, 'rejeitado');
     }
 
     public function resetarSenha(Request $request, string $id): void

@@ -22,7 +22,7 @@
     <table>
         <thead>
             <tr>
-                <th>ID</th>
+                <th>Nº</th>
                 <th>Nome da Secretaria</th>
                 <th>Status</th>
                 <th>Ações</th>
@@ -35,8 +35,8 @@
 
             <?php foreach ($secretarias as $s): ?>
                 <tr>
-                    <td data-label="ID"><?= $s->id ?></td>
-                    <td data-label="Nome"><?= htmlspecialchars($s->nome) ?></td>
+                    <td data-label="Nº"><?= $s->numero ?></td>
+                    <td data-label="Nome"><a href="<?= \App\Core\Url::to('/secretarias/' . $s->numero) ?>" title="Gerenciar locais de <?= htmlspecialchars($s->nome) ?>"><strong><?= htmlspecialchars($s->nome) ?></strong></a></td>
                     <td data-label="Status">
                         <?php if ($s->ativo === 1): ?>
                             <span class="badge s-resolvido">Ativa</span>
@@ -46,7 +46,7 @@
                     </td>
                     <td data-label="Ações">
                         <div style="display: flex; gap: 8px; justify-content: center;">
-                            <form method="POST" action="<?= \App\Core\Url::to('/secretarias/' . $s->id . '/status') ?>" style="margin: 0;">
+                            <form method="POST" action="<?= \App\Core\Url::to('/secretarias/' . $s->numero . '/status') ?>" style="margin: 0;">
                                 <?= \App\Core\Csrf::field() ?>
                                 <?php if ($s->ativo === 1): ?>
                                     <button type="submit" style="background: var(--laranja); padding: 5px 10px; font-size: 0.8rem; min-height: 30px;">Desativar</button>
@@ -55,7 +55,7 @@
                                 <?php endif; ?>
                             </form>
 
-                            <form method="POST" action="<?= \App\Core\Url::to('/secretarias/' . $s->id . '/excluir') ?>" style="margin: 0;" data-confirmar="Tem certeza que deseja excluir esta secretaria?">
+                            <form method="POST" action="<?= \App\Core\Url::to('/secretarias/' . $s->numero . '/excluir') ?>" style="margin: 0;" data-confirmar="Tem certeza que deseja excluir esta secretaria?">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="perigo" style="padding: 5px 10px; font-size: 0.8rem; min-height: 30px;">Excluir</button>
                             </form>

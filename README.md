@@ -102,3 +102,10 @@ routes/          rotas da aplicação
 ## Licença
 
 Uso interno. Defina aqui a licença do projeto, se for publicá-lo.
+
+## Atualização 02/12/2026
+Em bancos **já instalados**, rode uma vez `database/migrations/2026_12_02_aprovacao_usuarios_e_numero_secretarias.sql`
+(aprovação de usuários + numeração das secretarias). Bancos novos usam `database/install.sql`, que já inclui tudo.
+- Novos cadastros ficam **pendentes** até um admin aprovar/rejeitar em *Usuários*.
+- Secretarias têm numeração própria (1, 2, 3…); clicar no nome abre `/secretarias/{número}` para gerenciar os locais.
+- O perfil `painel` (público) vê `/relatorios` em versão resumida e somente leitura.

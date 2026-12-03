@@ -38,6 +38,14 @@ class LocalizacaoRepository extends AbstractRepository
         return $localizacoes;
     }
 
+    /** Todos os locais de uma secretaria (ativos e inativos), para a página de gestão. */
+    public function findBySecretaria(int $secretariaId): array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE secretaria_id = :s ORDER BY nome ASC");
+        $stmt->execute(['s' => $secretariaId]);
+        return array_map(fn($r) => (new Localizacao())->fromArray($r), $stmt->fetchAll());
+    }
+
     public function findAtivasPorSecretaria(?int $secretariaId): array
     {
         if ($secretariaId === null) { return $this->findAtivas(); }

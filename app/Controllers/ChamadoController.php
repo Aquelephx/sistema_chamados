@@ -234,7 +234,7 @@ class ChamadoController
         $enviados = is_array($enviados) ? array_map('intval', $enviados) : [];
         $idsValidos = [];
         foreach ((new UsuarioRepository())->all() as $u) {
-            if (in_array($u->perfil, ['tecnico', 'admin'], true) && (int) $u->ativo === 1) { $idsValidos[] = (int) $u->id; }
+            if (in_array($u->perfil, ['tecnico', 'admin'], true) && (int) $u->ativo === 1 && $u->estaAprovado()) { $idsValidos[] = (int) $u->id; }
         }
         $novoResponsavelIds = array_values(array_unique(array_intersect($enviados, $idsValidos)));
         if (!empty($enviados) && empty($novoResponsavelIds)) {
@@ -553,7 +553,11 @@ class ChamadoController
         $files = $request->files('fotos');
         if (!empty($files)) {
             $anexoService = new AnexoService();
-            $anexoService->processarUploads($files, $chamadoId, Auth::id());
+            $uploads = $anexoService->processarUploads($files, $chamadoId, Auth::id());
+            if (!$uploads->success) {
+                // O chamado já foi aberto; só avisa que as fotos não entraram (antes falhava em silêncio).
+                Session::flash('erro', 'Chamado aberto, mas as fotos não foram anexadas: ' . $uploads->error);
+            }
         }
 
         $historicoRepo = new HistoricoRepository();
@@ -586,16 +590,19 @@ class ChamadoController
         $files = $request->files('fotos');
         if (!empty($files)) {
             $anexoService = new AnexoService();
-            $anexoService->processarUploads($files, $chamadoId, $usuario->id);
-            
-            $historicoRepo = new HistoricoRepository();
-            $historicoRepo->create([
-                'chamado_id' => $chamadoId, 
-                'usuario_id' => $usuario->id,
-                'texto' => 'Nova(s) foto(s) anexada(s).'
-            ]);
+            $uploads = $anexoService->processarUploads($files, $chamadoId, $usuario->id);
 
-            Session::flash('sucesso', 'Foto(s) anexada(s) com sucesso.');
+            if ($uploads->success) {
+                $historicoRepo = new HistoricoRepository();
+                $historicoRepo->create([
+                    'chamado_id' => $chamadoId,
+                    'usuario_id' => $usuario->id,
+                    'texto' => 'Nova(s) foto(s) anexada(s).'
+                ]);
+                Session::flash('sucesso', $uploads->data);
+            } else {
+                Session::flash('erro', $uploads->error);
+            }
         } else {
             Session::flash('erro', 'Nenhuma foto válida foi enviada.');
         }

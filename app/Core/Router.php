@@ -48,6 +48,8 @@ class Router
                 foreach ($route['middlewares'] as $middleware) {
                     if ($middleware === 'auth') {
                         (new AuthMiddleware())->handle();
+                    } elseif ($middleware === 'auth.pendente') {
+                        (new AuthMiddleware())->handle(true);
                     }
                 }
 

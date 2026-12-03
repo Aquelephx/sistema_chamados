@@ -1,8 +1,11 @@
-<a href="<?= \App\Core\Url::to('/chamados') ?>" class="voltar">← Voltar</a>
+<?php $publico = !empty($publico); ?>
+<a href="<?= \App\Core\Url::to($publico ? '/painel' : '/chamados') ?>" class="voltar">← Voltar</a>
 
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 16px;">
     <h1>Relatórios de Atendimento</h1>
-    <a href="<?= \App\Core\Url::to('/relatorios/exportar') . '?' . http_build_query($filtros) ?>" class="btn">Exportar para Excel (CSV)</a>
+    <?php if (!$publico): ?>
+        <a href="<?= \App\Core\Url::to('/relatorios/exportar') . '?' . http_build_query($filtros) ?>" class="btn">Exportar para Excel (CSV)</a>
+    <?php endif; ?>
 </div>
 
 <form method="GET" action="<?= \App\Core\Url::to('/relatorios') ?>" class="filtros cartao-pg">
@@ -24,6 +27,7 @@
                 <?php endforeach; ?>
             </select>
         </div>
+        <?php if (!$publico): ?>
         <div>
             <label class="rot" style="display:block; margin-bottom:4px; font-size:0.8rem; color:var(--neutro-texto);">Técnico</label>
             <select name="tecnico_id" style="width:100%;">
@@ -33,6 +37,7 @@
                 <?php endforeach; ?>
             </select>
         </div>
+        <?php endif; ?>
     </div>
 
     <div class="filtros-botoes">
@@ -49,16 +54,23 @@
             <tr>
                 <th>Chamado</th>
                 <th>Fechado em</th>
-                <th>Solicitante</th>
-                <th>Técnico</th>
-                <th>Tipo</th>
-                <th>Tempo</th>
-                <th>Ações</th>
+                <?php if ($publico): ?>
+                    <th>Local</th>
+                    <th>Tipo</th>
+                    <th>Tempo</th>
+                    <th>SLA cumprido</th>
+                <?php else: ?>
+                    <th>Solicitante</th>
+                    <th>Técnico</th>
+                    <th>Tipo</th>
+                    <th>Tempo</th>
+                    <th>Ações</th>
+                <?php endif; ?>
             </tr>
         </thead>
         <tbody>
             <?php if (empty($relatorios)): ?>
-                <tr><td colspan="7" style="text-align:center;">Nenhum relatório encontrado com esses filtros.</td></tr>
+                <tr><td colspan="<?= $publico ? 5 : 7 ?>" style="text-align:center;">Nenhum relatório encontrado com esses filtros.</td></tr>
             <?php endif; ?>
 
             <?php foreach ($relatorios as $r): ?>
@@ -67,13 +79,20 @@
                         <strong>#<?= $r['chamado_id'] ?></strong> - <?= htmlspecialchars($r['chamado_titulo']) ?>
                     </td>
                     <td data-label="Fechado em"><?= date('d/m/Y H:i', strtotime($r['criado_em'])) ?></td>
-                    <td data-label="Solicitante"><?= htmlspecialchars($r['solicitante_nome']) ?></td>
-                    <td data-label="Técnico"><?= htmlspecialchars($r['tecnico_nome']) ?></td>
-                    <td data-label="Tipo"><?= htmlspecialchars($r['tipo']) ?></td>
-                    <td data-label="Tempo"><?= $r['tempo_min'] ?> min</td>
-                    <td data-label="Ações">
-                        <a href="<?= \App\Core\Url::to('/chamados/' . $r['chamado_id'] . '?voltar=relatorios') ?>" class="btn" style="padding:4px 8px; font-size:0.8rem;">Ver</a>
-                    </td>
+                    <?php if ($publico): ?>
+                        <td data-label="Local"><?= htmlspecialchars($r['localizacao_nome'] ?? '—') ?></td>
+                        <td data-label="Tipo"><?= htmlspecialchars($r['tipo']) ?></td>
+                        <td data-label="Tempo"><?= (int) $r['tempo_min'] ?> min</td>
+                        <td data-label="SLA cumprido"><?= htmlspecialchars($r['sla_cumprido']) ?></td>
+                    <?php else: ?>
+                        <td data-label="Solicitante"><?= htmlspecialchars($r['solicitante_nome']) ?></td>
+                        <td data-label="Técnico"><?= htmlspecialchars($r['tecnico_nome']) ?></td>
+                        <td data-label="Tipo"><?= htmlspecialchars($r['tipo']) ?></td>
+                        <td data-label="Tempo"><?= $r['tempo_min'] ?> min</td>
+                        <td data-label="Ações">
+                            <a href="<?= \App\Core\Url::to('/chamados/' . $r['chamado_id'] . '?voltar=relatorios') ?>" class="btn" style="padding:4px 8px; font-size:0.8rem;">Ver</a>
+                        </td>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
         </tbody>

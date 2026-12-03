@@ -14,9 +14,31 @@ use Shuchkin\SimpleXLSXGen;
 
 class RelatorioController
 {
+    /**
+     * Perfis que veem os relatórios completos (e podem exportar).
+     * O perfil "painel" (público/TV) vê só uma versão resumida, somente leitura.
+     */
+    private const PERFIS_EQUIPE = ['tecnico', 'admin'];
+
+    /** Remove tudo que é interno/pessoal: solução técnica (pode ter senhas/IPs), descrição, nomes. */
+    private function versaoPublica(array $r): array
+    {
+        return [
+            'chamado_id'       => $r['chamado_id'],
+            'chamado_titulo'   => $r['chamado_titulo'],
+            'criado_em'        => $r['criado_em'],
+            'tipo'             => $r['tipo'],
+            'tempo_min'        => $r['tempo_min'],
+            'localizacao_nome' => $r['localizacao_nome'],
+            'sla_cumprido'     => $r['sla_cumprido'],
+        ];
+    }
+
     public function index(Request $request): string
     {
-        if (!in_array(Auth::user()->perfil, ['tecnico', 'admin'])) {
+        $perfil = Auth::user()->perfil;
+        $publico = $perfil === 'painel';
+        if (!$publico && !in_array($perfil, self::PERFIS_EQUIPE, true)) {
             Url::redirect('/chamados'); exit;
         }
 
@@ -24,7 +46,7 @@ class RelatorioController
             'data_inicio' => $request->query('data_inicio', ''),
             'data_fim' => $request->query('data_fim', ''),
             'tipo' => $request->query('tipo', ''),
-            'tecnico_id' => (int) $request->query('tecnico_id', 0)
+            'tecnico_id' => $publico ? 0 : (int) $request->query('tecnico_id', 0)
         ];
 
         $repo = new RelatorioRepository();
@@ -35,8 +57,13 @@ class RelatorioController
             $filtros['tecnico_id']
         );
 
-        $userRepo = new UsuarioRepository();
-        $tecnicos = array_filter($userRepo->all(), fn($u) => in_array($u->perfil, ['tecnico', 'admin']));
+        if ($publico) {
+            $relatorios = array_map(fn($r) => $this->versaoPublica($r), $relatorios);
+            $tecnicos = [];
+        } else {
+            $userRepo = new UsuarioRepository();
+            $tecnicos = array_filter($userRepo->all(), fn($u) => in_array($u->perfil, self::PERFIS_EQUIPE, true));
+        }
 
         $listas = require dirname(__DIR__, 2) . '/config/listas.php';
 
@@ -44,7 +71,8 @@ class RelatorioController
             'relatorios' => $relatorios,
             'filtros' => $filtros,
             'tecnicos' => $tecnicos,
-            'tipos' => $listas['tipos_chamado']
+            'tipos' => $listas['tipos_chamado'],
+            'publico' => $publico
         ], 'layouts.main');
     }
 

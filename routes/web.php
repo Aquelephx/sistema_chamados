@@ -20,6 +20,7 @@ $router->get('/cadastro', [AuthController::class, 'showCadastro']);
 $router->post('/cadastro', [AuthController::class, 'cadastrar']);
 $router->get('/esqueci', [AuthController::class, 'showEsqueci']);
 $router->post('/esqueci', [AuthController::class, 'esqueci']);
+$router->get('/aguardando-aprovacao', [AuthController::class, 'aguardandoAprovacao'], ['auth.pendente']);
 $router->get('/logout', [AuthController::class, 'logout']);
 
 $router->get('/chamados', [ChamadoController::class, 'index'], ['auth']);
@@ -46,14 +47,21 @@ $router->post('/meu-perfil/remover-foto', [UsuarioController::class, 'removerFot
 
 $router->get('/usuarios', [UsuarioController::class, 'index'], ['auth']);
 $router->post('/usuarios/{id}/atualizar', [UsuarioController::class, 'atualizar'], ['auth']);
+$router->post('/usuarios/{id}/aprovar', [UsuarioController::class, 'aprovar'], ['auth']);
+$router->post('/usuarios/{id}/rejeitar', [UsuarioController::class, 'rejeitar'], ['auth']);
 $router->post('/usuarios/{id}/resetar-senha', [UsuarioController::class, 'resetarSenha'], ['auth']);
 $router->post('/usuarios/{id}/status', [UsuarioController::class, 'alterarStatus'], ['auth']);
 
 $router->get('/secretarias', [SecretariaController::class, 'index'], ['auth']);
 $router->get('/secretarias/novo', [SecretariaController::class, 'create'], ['auth']);
 $router->post('/secretarias', [SecretariaController::class, 'store'], ['auth']);
-$router->post('/secretarias/{id}/status', [SecretariaController::class, 'alterarStatus'], ['auth']);
-$router->post('/secretarias/{id}/excluir', [SecretariaController::class, 'destroy'], ['auth']);
+// {numero} = numeração própria da secretaria (1, 2, 3...), não o id do banco.
+$router->get('/secretarias/{numero}', [SecretariaController::class, 'show'], ['auth']);
+$router->post('/secretarias/{numero}/locais', [SecretariaController::class, 'storeLocal'], ['auth']);
+$router->post('/secretarias/{numero}/locais/{localId}/status', [SecretariaController::class, 'alterarStatusLocal'], ['auth']);
+$router->post('/secretarias/{numero}/locais/{localId}/excluir', [SecretariaController::class, 'destroyLocal'], ['auth']);
+$router->post('/secretarias/{numero}/status', [SecretariaController::class, 'alterarStatus'], ['auth']);
+$router->post('/secretarias/{numero}/excluir', [SecretariaController::class, 'destroy'], ['auth']);
 
 $router->get('/locais', [LocalizacaoController::class, 'index'], ['auth']);
 $router->get('/locais/novo', [LocalizacaoController::class, 'create'], ['auth']);

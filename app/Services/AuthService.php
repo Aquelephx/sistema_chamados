@@ -74,10 +74,12 @@ class AuthService
             'secretaria_id' => $secretariaId,
             'localizacao_id' => $localizacaoId,
             'perfil' => 'solicitante',
-            'ativo' => 1
+            'ativo' => 1,
+            // Todo cadastro novo espera a decisão de um administrador antes de poder entrar.
+            'status_aprovacao' => 'pendente'
         ]);
 
-        return Result::ok('Conta criada.');
+        return Result::ok('Cadastro recebido! Sua conta está aguardando aprovação de um administrador. Você já pode entrar, mas só terá acesso completo ao sistema depois da aprovação.');
     }
 
     public function login(string $email, string $senha, string $ip): Result
@@ -95,6 +97,12 @@ class AuthService
             return Result::error('E-mail ou senha incorretos.');
         }
 
+        // Conta pendente PODE entrar (vê só a tela de espera). Rejeitada não.
+        // Só revela o estado a quem provou saber a senha (não vaza quais e-mails existem).
+        if ($usuario->status_aprovacao === 'rejeitado') {
+            return Result::error('Seu cadastro não foi aprovado. Procure o administrador do sistema.');
+        }
+
         $this->limparTentativas($email, $ip);
         return Result::ok($usuario);
     }
@@ -110,7 +118,7 @@ class AuthService
         $email = strtolower(trim($email));
         if ($email !== '') {
             $usuario = $this->usuarios->findByEmail($email);
-            if ($usuario && $usuario->perfil !== 'painel' && $usuario->ativo === 1) {
+            if ($usuario && $usuario->perfil !== 'painel' && $usuario->podeAcessar()) {
                 $this->usuarios->update($usuario->id, ['pediu_senha_em' => date('Y-m-d H:i:s')]);
             }
         }

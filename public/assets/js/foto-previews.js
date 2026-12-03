@@ -1,75 +1,109 @@
+/**
+ * Fotos do chamado (câmera + galeria).
+ *
+ * Como funciona:
+ *  - Os <input> de câmera/galeria NÃO são enviados ao servidor (não têm "name").
+ *  - Cada foto escolhida é redimensionada/comprimida no navegador (JPEG, lado máx. 1600px),
+ *    já respeitando a orientação EXIF (foto tirada em pé não sai deitada),
+ *    e guardada numa lista. Fotos de câmera de celular (5–12 MB) deixam de estourar o
+ *    limite do servidor.
+ *  - A lista inteira é copiada para um <input type="file" name="fotos[]"> de saída (saidaId),
+ *    que é o único que vai no POST. Assim dá para tirar várias fotos seguidas
+ *    (antes cada nova foto da câmera substituía a anterior).
+ *
+ * config: { inputSelector, saidaId, containerId, contadorId, maxFotos }
+ */
 function initFotoPreviews(config) {
-    const { inputSelector, containerId, contadorId, maxFotos } = config;
-    const inputs = document.querySelectorAll(inputSelector);
-    const container = document.getElementById(containerId);
-    const contador = document.getElementById(contadorId);
-    
-    if (!container || inputs.length === 0) return;
+    var maxFotos = config.maxFotos || 5;
+    var LADO_MAX = 1600;
+    var QUALIDADE = 0.82;
+    var LIMITE_SERVIDOR = 5 * 1024 * 1024;
 
-    function atualizarPreviews() {
-        const todosArquivos = [];
-        const origem = []; 
-        
-        // Monta a lista de arquivos e de qual input cada um veio
-        let idx = 0;
-        inputs.forEach(inp => {
-            Array.from(inp.files).forEach(f => {
-                todosArquivos.push(f);
-                origem.push(idx);
-            });
-            idx++;
+    var inputs = Array.prototype.slice.call(document.querySelectorAll(config.inputSelector));
+    var container = document.getElementById(config.containerId);
+    var contador = document.getElementById(config.contadorId);
+    var saida = document.getElementById(config.saidaId);
+
+    if (!container || !saida || inputs.length === 0) return;
+
+    var fotos = [];      // { file, url }
+    var pendentes = 0;   // fotos ainda sendo processadas
+    var enviarAoTerminar = false;
+
+    function carregarImagem(file) {
+        return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('imagem ilegível')); };
+            img.src = url;
         });
+    }
 
-        // Trava no máximo de fotos permitido
-        if (maxFotos && todosArquivos.length > maxFotos) {
-            alert('Máximo de ' + maxFotos + ' fotos. As excedentes foram removidas.');
-            todosArquivos.length = maxFotos;
-            origem.length = maxFotos;
-            
-            // Limpa todos os inputs e recoloca só as fotos permitidas
-            let iInput = 0;
-            inputs.forEach(inp => {
-                const dt = new DataTransfer();
-                todosArquivos.forEach((f, i) => {
-                    if (origem[i] === iInput) dt.items.add(f);
-                });
-                inp.files = dt.files;
-                iInput++;
-            });
+    function nomeJpg(file) {
+        var base = (file.name || 'foto').replace(/\.[^.]*$/, '') || 'foto';
+        return base + '-' + Date.now() + Math.floor(Math.random() * 1000) + '.jpg';
+    }
+
+    // Reduz e converte para JPEG. Se o navegador não conseguir decodificar, devolve o original
+    // (o servidor valida de qualquer jeito).
+    async function comprimir(file) {
+        try {
+            var origem;
+            if (window.createImageBitmap) {
+                try { origem = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+                catch (e) { origem = await carregarImagem(file); }
+            } else {
+                origem = await carregarImagem(file);
+            }
+            var w = origem.width, h = origem.height;
+            var esc = Math.min(1, LADO_MAX / Math.max(w, h));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(w * esc));
+            canvas.height = Math.max(1, Math.round(h * esc));
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; // PNG transparente não vira preto no JPEG
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(origem, 0, 0, canvas.width, canvas.height);
+            if (origem.close) origem.close();
+
+            var blob = await new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', QUALIDADE); });
+            if (!blob) return file;
+            return new File([blob], nomeJpg(file), { type: 'image/jpeg', lastModified: Date.now() });
+        } catch (e) {
+            return file;
         }
+    }
 
+    function sincronizarSaida() {
+        var dt = new DataTransfer();
+        fotos.forEach(function (f) { dt.items.add(f.file); });
+        saida.files = dt.files;
+    }
+
+    function render() {
         container.innerHTML = '';
-        
-        // Cria as miniaturas
-        todosArquivos.forEach((file, i) => {
-            const div = document.createElement('div');
+        fotos.forEach(function (foto, i) {
+            var div = document.createElement('div');
             div.className = 'foto-preview-item';
-            
-            const img = document.createElement('img');
-            img.src = URL.createObjectURL(file);
-            img.title = file.name;
-            
-            const btn = document.createElement('button');
+
+            var img = document.createElement('img');
+            img.src = foto.url;
+            img.alt = 'Foto ' + (i + 1);
+
+            var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'foto-remove';
-            btn.innerHTML = '×';
+            btn.innerHTML = '&times;';
             btn.title = 'Remover foto';
-            
-            btn.addEventListener('click', (e) => {
+            btn.setAttribute('aria-label', 'Remover foto ' + (i + 1));
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                
-                const inputOriginal = inputs[origem[i]];
-                const fileARemover = todosArquivos[i];
-                
-                // Recria a lista do input original sem a foto removida
-                const dt = new DataTransfer();
-                Array.from(inputOriginal.files).forEach(f => {
-                    if (f !== fileARemover) dt.items.add(f);
-                });
-                inputOriginal.files = dt.files;
-                
-                atualizarPreviews();
+                URL.revokeObjectURL(foto.url);
+                fotos.splice(fotos.indexOf(foto), 1);
+                sincronizarSaida();
+                render();
             });
 
             div.appendChild(img);
@@ -77,17 +111,61 @@ function initFotoPreviews(config) {
             container.appendChild(div);
         });
 
-        // Atualiza o contador
         if (contador) {
-            if (todosArquivos.length > 0) {
-                contador.classList.add('ativo');
-                contador.textContent = todosArquivos.length + ' foto(s) selecionada(s)';
-            } else {
-                contador.classList.remove('ativo');
-                contador.textContent = '';
-            }
+            var texto = fotos.length > 0 ? fotos.length + ' foto(s) selecionada(s)' : '';
+            if (pendentes > 0) texto += (texto ? ' · ' : '') + 'processando ' + pendentes + '…';
+            contador.classList.toggle('ativo', texto !== '');
+            contador.textContent = texto;
         }
     }
 
-    inputs.forEach(inp => inp.addEventListener('change', atualizarPreviews));
+    async function adicionar(arquivos) {
+        var lista = Array.prototype.slice.call(arquivos);
+        var vagas = maxFotos - fotos.length - pendentes;
+        if (lista.length > vagas) {
+            alert('Máximo de ' + maxFotos + ' fotos. As excedentes foram ignoradas.');
+            lista = lista.slice(0, Math.max(0, vagas));
+        }
+        if (lista.length === 0) return;
+
+        pendentes += lista.length;
+        render();
+
+        for (var i = 0; i < lista.length; i++) {
+            var pronto = await comprimir(lista[i]);
+            pendentes--;
+            if (pronto.size > LIMITE_SERVIDOR) {
+                alert('A foto "' + (lista[i].name || 'foto') + '" é maior que 5 MB e não pôde ser reduzida. Escolha outra.');
+            } else {
+                fotos.push({ file: pronto, url: URL.createObjectURL(pronto) });
+            }
+        }
+
+        sincronizarSaida();
+        render();
+
+        if (pendentes === 0 && enviarAoTerminar) {
+            enviarAoTerminar = false;
+            if (saida.form) saida.form.requestSubmit();
+        }
+    }
+
+    inputs.forEach(function (inp) {
+        inp.addEventListener('change', function () {
+            var escolhidos = Array.prototype.slice.call(inp.files || []);
+            // Zera o input: permite tirar/escolher a MESMA foto de novo e a próxima da câmera.
+            inp.value = '';
+            adicionar(escolhidos);
+        });
+    });
+
+    // Não deixa o formulário seguir com foto ainda sendo processada (iria sem ela).
+    if (saida.form) {
+        saida.form.addEventListener('submit', function (e) {
+            if (pendentes > 0) {
+                e.preventDefault();
+                enviarAoTerminar = true;
+            }
+        });
+    }
 }
