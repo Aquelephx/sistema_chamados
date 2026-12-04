@@ -13,7 +13,7 @@ class RelatorioRepository extends AbstractRepository
 
     protected array $fillable = [
         'chamado_id', 'usuario_id', 'localizacao_id', 'tipo', 
-        'equipamento', 'tempo_min', 'solucao'
+        'equipamento', 'tempo_min', 'solucao', 'solucao_publica'
     ];
 
     public function findByChamadoId(int $chamadoId): ?Relatorio

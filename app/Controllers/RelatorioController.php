@@ -93,13 +93,13 @@ class RelatorioController
         $dados = [];
         
         // Linha 1: Título (Mesclado e estilizado)
-        $dados[] = ['<style bgcolor="#1D4A8F" color="#FFFFFF" font-size="16" font-style="bold" border="1">SISATI - SISTEMA DE SERVIÇOS E ATENDIMENTO DE TI - CGTI/SEAD</style>', '', '', '', '', '', '', '', '', '', '', '', ''];
+        $dados[] = ['<style bgcolor="#1D4A8F" color="#FFFFFF" font-size="16" font-style="bold" border="1">SISATI - SISTEMA DE SERVIÇOS E ATENDIMENTO DE TI - CGTI/SEAD</style>', '', '', '', '', '', '', '', '', '', '', '', '', ''];
         
         // Linha 2: Subtítulo
-        $dados[] = ['<style color="#555555" font-style="italic" border="1">Relatório gerado em: ' . date('d/m/Y \à\s H:i') . '</style>', '', '', '', '', '', '', '', '', '', '', '', ''];
+        $dados[] = ['<style color="#555555" font-style="italic" border="1">Relatório gerado em: ' . date('d/m/Y \à\s H:i') . '</style>', '', '', '', '', '', '', '', '', '', '', '', '', ''];
         
         // Linha 3: Em branco
-        $dados[] = ['', '', '', '', '', '', '', '', '', '', '', '', ''];
+        $dados[] = ['', '', '', '', '', '', '', '', '', '', '', '', '', ''];
 
         // Linha 4: Cabeçalho (Fundo escuro, letra branca, negrito)
         $estiloHeader = '<style bgcolor="#0F172A" color="#FFFFFF" font-style="bold" border="1">';
@@ -116,7 +116,8 @@ class RelatorioController
             $estiloHeader . 'Tempo Total</style>',
             $estiloHeader . 'SLA Cumprido</style>',
             $estiloHeader . 'Equipamento</style>',
-            $estiloHeader . 'Solução Aplicada</style>'
+            $estiloHeader . 'Mensagem Pública</style>',
+            $estiloHeader . 'Notas Internas de TI</style>'
         ];
 
         // Dados
@@ -157,6 +158,7 @@ class RelatorioController
                 '<style border="1">' . $tempoFormatado . '</style>',
                 $estiloSla,
                 $estiloNormal . htmlspecialchars($neutralizar($r['equipamento'] ?? 'Nenhum')) . '</style>',
+                $estiloNormal . htmlspecialchars($neutralizar(str_replace(["\r", "\n"], ' ', (string) ($r['solucao_publica'] ?? '')))) . '</style>',
                 $estiloNormal . htmlspecialchars($neutralizar(str_replace(["\r", "\n"], ' ', $r['solucao']))) . '</style>'
             ];
         }
@@ -164,8 +166,8 @@ class RelatorioController
         $xlsx = SimpleXLSXGen::fromArray($dados);
         
         // Mescla as duas primeiras linhas do título (A1 até M1 e A2 até M2)
-        $xlsx->mergeCells('A1:M1');
-        $xlsx->mergeCells('A2:M2');
+        $xlsx->mergeCells('A1:N1');
+        $xlsx->mergeCells('A2:N2');
 
         // Define a largura das colunas
         $xlsx->setColWidth(1, 12); // Nº Chamado
@@ -180,7 +182,8 @@ class RelatorioController
         $xlsx->setColWidth(10, 12); // Tempo
         $xlsx->setColWidth(11, 14); // SLA
         $xlsx->setColWidth(12, 15); // Equipamento
-        $xlsx->setColWidth(13, 40); // Solução
+        $xlsx->setColWidth(13, 40); // Mensagem pública
+        $xlsx->setColWidth(14, 40); // Notas internas
 
         $xlsx->downloadAs('relatorio_chamados_' . date('Y-m-d') . '.xlsx');
         exit;

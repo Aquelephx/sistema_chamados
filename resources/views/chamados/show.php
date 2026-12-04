@@ -53,7 +53,15 @@
     <?php endif; ?>
 </section>
 
-<?php if ($relatorio && in_array($usuario->perfil, ['tecnico', 'admin'])): ?>
+<?php $ehEquipe = in_array($usuario->perfil, ['tecnico', 'admin'], true); ?>
+<?php if ($relatorio && !$ehEquipe && $chamado->status === 'fechado' && trim((string) $relatorio->solucao_publica) !== ''): ?>
+<section class="cartao-pg">
+    <h2>Mensagem de encerramento</h2>
+    <p class="descricao"><?= nl2br(htmlspecialchars($relatorio->solucao_publica)) ?></p>
+</section>
+<?php endif; ?>
+
+<?php if ($relatorio && $ehEquipe): ?>
 <section class="cartao-pg">
     <h2>Relatório de encerramento</h2>
     <dl class="meta">
@@ -62,6 +70,9 @@
         <div><dt>Tempo gasto</dt><dd><?= $relatorio->tempo_min ?> min</dd></div>
         <div><dt>Técnico</dt><dd><?= htmlspecialchars($relatorio->tecnico) ?></dd></div>
     </dl>
+    <h3 style="margin: 14px 0 4px; font-size: 0.95rem;">Mensagem pública <small style="color: var(--texto-suave); font-weight: normal;">(o solicitante vê)</small></h3>
+    <p class="descricao"><?= trim((string) $relatorio->solucao_publica) !== '' ? nl2br(htmlspecialchars($relatorio->solucao_publica)) : '<em>Não informada (relatório anterior a este campo).</em>' ?></p>
+    <h3 style="margin: 14px 0 4px; font-size: 0.95rem;">Notas internas de TI <small style="color: var(--texto-suave); font-weight: normal;">(só técnicos e administradores)</small></h3>
     <p class="descricao"><?= nl2br(htmlspecialchars($relatorio->solucao)) ?></p>
 </section>
 <?php endif; ?>

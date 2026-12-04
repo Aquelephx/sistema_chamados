@@ -102,6 +102,14 @@ class ChamadoController
     $relatorioRepo = new RelatorioRepository();
     $relatorio = $relatorioRepo->findByChamadoId($chamadoId);
 
+    // SEGURANÇA: o solicitante só recebe a mensagem pública. Nota interna, técnico, tempo e
+    // equipamento nem chegam à view (não dependem só do "if" do HTML).
+    if ($relatorio && !in_array($usuario->perfil, ['tecnico', 'admin'], true)) {
+        $publico = new \App\Models\Relatorio();
+        $publico->solucao_publica = $chamado->status === 'fechado' ? $relatorio->solucao_publica : null;
+        $relatorio = $publico;
+    }
+
     $userRepo = new UsuarioRepository();
     $tecnicos = array_filter($userRepo->all(), fn($u) => in_array($u->perfil, ['tecnico', 'admin']));
 
@@ -377,15 +385,24 @@ class ChamadoController
         $voltarQs = in_array($request->query('voltar'), ['relatorios']) ? '?voltar=' . $request->query('voltar') : '';
 
         $solucao = mb_substr(trim((string) $request->input('solucao', '')), 0, 5000);
-        if (!is_string($tipo) || !isset($listas['tipos_chamado'][$tipo]) || $solucao === '') {
-            Session::flash('erro', 'Informe o tipo do problema e a solução aplicada.');
+        $solucao_publica = mb_substr(trim((string) $request->input('solucao_publica', '')), 0, 5000);
+        if (!is_string($tipo) || !isset($listas['tipos_chamado'][$tipo])) {
+            Session::flash('erro', 'Informe o tipo do problema.');
+            Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
+        }
+        // Os dois textos são obrigatórios e separados: um é do solicitante, o outro é só da TI.
+        if ($solucao_publica === '') {
+            Session::flash('erro', 'Escreva a mensagem pública de encerramento (é o que o solicitante vai ler).');
+            Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
+        }
+        if ($solucao === '') {
+            Session::flash('erro', 'Preencha as notas internas de TI.');
             Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
         }
         if ($tipo === 'Outros' && $tipoOutro !== '') { $tipo = 'Outros: ' . $tipoOutro; }
 
         $equipamento = mb_substr(trim((string) $request->input('equipamento', '')), 0, 100);
         $tempo_min = max(0, min(100000, (int) $request->input('tempo_min', 0)));
-        $solucao_publica = mb_substr(trim((string) $request->input('solucao_publica', '')), 0, 5000);
 
         $dadosPausa = [];
         if ($chamado->sla_pausado_em) {
