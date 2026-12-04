@@ -28,8 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             const opcaoSelecionada = select.options[select.selectedIndex];
-            
-            // Se a opção estiver vazia (placeholder), usa o texto do data-placeholder
+
             if (opcaoSelecionada && opcaoSelecionada.text.trim() !== '') {
                 botao.textContent = opcaoSelecionada.text;
             } else {
@@ -40,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const criarLista = () => {
             lista.innerHTML = '';
             Array.from(select.options).forEach((opcao) => {
-                // Pula opções vazias, escondidas ou desabilitadas
                 if (opcao.value === "" || opcao.hidden || opcao.disabled) return;
 
                 const li = document.createElement('li');
@@ -60,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         return;
                     }
 
-                    select.value = opcao.value; 
+                    select.value = opcao.value;
                     select.dispatchEvent(new Event('change'));
                     atualizarBotao();
                     wrapper.classList.remove('aberto');
@@ -86,7 +84,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
         select.addEventListener('change', atualizarBotao);
 
-        // Ouve o filtro do cadastro.js
         select.addEventListener('update-options', () => {
             atualizarBotao();
             criarLista();

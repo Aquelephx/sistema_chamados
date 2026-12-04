@@ -12,10 +12,7 @@ class Auth
     private static ?Usuario $usuarioLogado = null;
     private static bool $buscou = false;
 
-    /**
-     * Retorna o usuário logado (ou null).
-     * Usa cache em memória para não buscar no banco 2x na mesma requisição.
-     */
+    
     public static function user(): ?Usuario
     {
         if (self::$buscou) {
@@ -31,7 +28,7 @@ class Auth
         $repo = new UsuarioRepository();
         $usuario = $repo->find($id);
 
-        // Se o usuário foi desativado (ou teve a aprovação revogada) no meio da sessão, derruba o login.
+        
         if ($usuario === null || !$usuario->podeAcessar()) {
             Session::logout();
             return null;
@@ -41,7 +38,7 @@ class Auth
         return $usuario;
     }
 
-    /** Página inicial conforme o perfil/estado (pendente cai na tela de espera). */
+    
     public static function homeUrl(): string
     {
         $u = self::user();

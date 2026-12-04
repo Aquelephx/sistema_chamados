@@ -13,6 +13,5 @@ class Localizacao extends Model
     public string $nome = '';
     public int $ativo = 1;
     
-    // Virtual (JOIN)
     public ?string $secretaria_nome = null;
 }

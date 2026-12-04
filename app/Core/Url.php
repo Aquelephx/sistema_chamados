@@ -15,7 +15,7 @@ class Url
 
     public static function redirect(string $path): void
     {
-        // O código 303 (See Other) força o navegador a usar GET e limpa o histórico do POST
+        
         header('Location: ' . self::to($path), true, 303);
         exit;
     }

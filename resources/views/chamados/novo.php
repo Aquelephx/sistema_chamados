@@ -24,7 +24,6 @@
 
         <div class="wizard-content active" data-step="1">
             
-            <!-- SELECT SECRETARIA -->
             <div class="campo" style="margin-bottom: 16px;">
                 <label class="rot">Secretaria *</label>
                 <select name="secretaria_id" id="select-secretaria" required style="width:100%;">
@@ -35,7 +34,6 @@
                 </select>
             </div>
 
-            <!-- SELECT LOCAL -->
             <div class="campo" style="margin-bottom: 16px;">
                 <label class="rot">Onde você está? *</label>
                 <select name="localizacao_id" id="select-local" required style="width:100%;">
@@ -79,7 +77,6 @@
                         Escolher da galeria
                     </label>
                     <input type="file" id="foto-galeria" accept="image/*" multiple class="foto-input foto-oculto">
-                    <!-- único campo enviado ao servidor; preenchido pelo foto-previews.js -->
                     <input type="file" id="fotos-saida" name="fotos[]" multiple class="foto-oculto" tabindex="-1" aria-hidden="true">
 
                     <div class="foto-previews" id="foto-previews"></div>
@@ -111,12 +108,10 @@
     
     let currentStep = 1;
 
-    // === LÓGICA DE FILTRO SECRETARIA -> LOCAL ===
     if (selectSecretaria && selectLocal) {
         const filtrarLocais = () => {
             const secretariaId = selectSecretaria.value;
             
-            // Esconde/Mostra as opções
             Array.from(selectLocal.options).forEach(opt => {
                 if (opt.value === "") return;
                 if (opt.dataset.secretaria === secretariaId) {
@@ -126,7 +121,6 @@
                 }
             });
 
-            // Limpa o local se pertencer a outra secretaria
             if (selectLocal.value) {
                 const opcaoAtual = selectLocal.options[selectLocal.selectedIndex];
                 if (opcaoAtual && opcaoAtual.dataset.secretaria !== secretariaId) {
@@ -134,7 +128,6 @@
                 }
             }
             
-            // Manda o selects.js reconstruir a lista visual
             selectLocal.dispatchEvent(new Event('update-options'));
         };
         
@@ -169,7 +162,6 @@
             if (!input.checkValidity()) {
                 valid = false;
                 
-                // Se for o select customizado
                 if (input.tagName === 'SELECT') {
                     erroLocal.style.display = 'block'; 
                     const wrapper = input.closest('.sel');
@@ -189,7 +181,6 @@
         }
     });
 
-    // Limpa o erro quando a secretaria ou o local são preenchidos
     if (selectSecretaria) {
         selectSecretaria.addEventListener('change', () => {
             if (selectSecretaria.value !== "" && selectLocal.value !== "") {

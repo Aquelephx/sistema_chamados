@@ -1,6 +1,6 @@
 <?php 
     $flashErro = \App\Core\Session::getFlash('erro'); 
-    $msgErro = $erro ?? $flashErro; // Pega o erro do Controller ou da Sessão
+    $msgErro = $erro ?? $flashErro; 
 ?>
 
 <div class="auth-heading">
@@ -35,7 +35,6 @@
     <div class="field">
         <div class="field-input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 5L2 7"></path></svg>
-            <!-- CORREÇÃO: Adicionado o value para manter o e-mail digitado -->
             <input type="email" name="email" id="email" placeholder=" " value="<?= htmlspecialchars($email ?? '') ?>" required autocomplete="email">
             <label for="email" class="field-label">E-mail institucional</label>
         </div>
@@ -44,7 +43,6 @@
     <div class="field">
         <div class="field-input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <!-- A senha fica em branco por padrão (segurança) -->
             <input type="password" name="senha" id="senha-login" placeholder=" " required>
             <label for="senha-login" class="field-label">Senha</label>
             <button type="button" class="field-toggle" data-toggle-senha="senha-login" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha">

@@ -17,9 +17,7 @@ class LocalizacaoRepository extends AbstractRepository
         'ativo'
     ];
 
-    /**
-     * Puxa todos os locais com o nome da secretaria via JOIN
-     */
+    
     public function getAllWithSecretarias(): array
     {
         $sql = "SELECT l.*, s.nome AS secretaria_nome 
@@ -38,7 +36,7 @@ class LocalizacaoRepository extends AbstractRepository
         return $localizacoes;
     }
 
-    /** Todos os locais de uma secretaria (ativos e inativos), para a página de gestão. */
+    
     public function findBySecretaria(int $secretariaId): array
     {
         $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE secretaria_id = :s ORDER BY nome ASC");

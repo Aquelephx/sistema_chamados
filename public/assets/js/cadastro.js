@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', function() {
-    
-    // --- 1. FILTRO DE SECRETARIA -> LOCAL ---
+
     const selectSecretaria = document.getElementById('select-secretaria');
     const selectLocal = document.getElementById('select-local');
 
@@ -27,17 +26,15 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(filtrarLocais, 50); // Delay para o selects.js montar
     }
 
-    // --- 2. BARRA DE FORÇA DA SENHA (o olho fica em senha-toggle.js) ---
     const inputSenha = document.getElementById('senha-cadastro');
-    
+
     if (inputSenha) {
         const fill = document.getElementById('pwd-fill');
         const txt = document.getElementById('pwd-text');
 
-        // Ação de digitar na senha (atualiza a barrinha)
         inputSenha.addEventListener('input', function() {
             if (!fill || !txt) return;
-            
+
             const senha = this.value;
             let forca = 0;
             if (senha.length >= 6) forca++;
@@ -55,8 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 { w: '100%', cor: '#059669', txt: 'Excelente' }
             ];
             const nivel = niveis[Math.min(forca, 5)];
-            
-            // Muda a largura e a cor
+
             fill.style.width = senha.length === 0 ? '0' : nivel.w;
             fill.style.background = nivel.cor;
             txt.style.color = senha.length === 0 ? '#64748b' : nivel.cor;

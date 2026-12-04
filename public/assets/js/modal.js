@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!modal) return;
     let formPendente = null;
 
-    // Procura qualquer formulário que tenha o atributo data-confirmar
     document.querySelectorAll('form[data-confirmar]').forEach(form => {
         form.addEventListener('submit', function(e) {
             if (form.dataset.confirmado === 'true') return;

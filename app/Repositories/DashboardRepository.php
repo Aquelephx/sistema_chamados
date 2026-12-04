@@ -31,7 +31,6 @@ class DashboardRepository
 
         $tempoMedio = (int) $this->db->query("SELECT COALESCE(AVG(tempo_min), 0) FROM relatorios")->fetchColumn();
         
-        // NOVO: Média geral de satisfação (CSAT)
         $satisfacaoGeral = (float) $this->db->query("SELECT COALESCE(AVG(avaliacao), 0) FROM chamados WHERE avaliacao IS NOT NULL")->fetchColumn();
 
         $totalFechados = $encerrados > 0 ? $encerrados : 1;
@@ -79,7 +78,7 @@ class DashboardRepository
 
     public function getDesempenhoTecnicos(): array
     {
-        // NOVO: Adicionado o cálculo de satisfação média por técnico
+        
         $sql = "SELECT u.nome, 
                        COUNT(DISTINCT c.id) as total,
                        SUM(CASE WHEN c.status = 'aberto' THEN 1 ELSE 0 END) as abertos,
@@ -136,7 +135,7 @@ class DashboardRepository
     $stmt = $this->db->query($sql);
     $rows = $stmt->fetchAll();
 
-    // Agrupa os dados por mês para somar abertos e fechados no mesmo mês
+    
     $evolucao = [];
     foreach ($rows as $row) {
         $mes = $row['mes'];
@@ -147,10 +146,9 @@ class DashboardRepository
         $evolucao[$mes]['fechados'] += (int) $row['fechados'];
     }
 
-    // Ordena por mês
+    
     ksort($evolucao);
     
-    // Formata o nome do mês para exibir no gráfico (Ex: "Out/23")
     $mesesPt = ['01'=>'Jan','02'=>'Fev','03'=>'Mar','04'=>'Abr','05'=>'Mai','06'=>'Jun','07'=>'Jul','08'=>'Ago','09'=>'Set','10'=>'Out','11'=>'Nov','12'=>'Dez'];
     $resultado = [];
     foreach ($evolucao as $item) {

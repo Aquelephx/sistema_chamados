@@ -14,6 +14,6 @@ class Comentario extends Model
     public string $texto = '';
     public ?string $criado_em = null;
 
-    // Propriedade virtual (vem do JOIN para exibir o nome)
+    
     public ?string $usuario_nome = null;
 }

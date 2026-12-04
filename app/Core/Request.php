@@ -30,9 +30,6 @@ class Request
     public function query(string $key, mixed $default = null): mixed { return $this->query[$key] ?? $default; }
     public function all(): array { return $this->body; }
     
-    /**
-     * Retorna uma LISTA de arquivos (para uploads múltiplos com "fotos[]").
-     */
     public function files(string $key): array
     {
         if (!isset($this->files[$key])) {
@@ -41,12 +38,12 @@ class Request
 
         $fileData = $this->files[$key];
 
-        // Se for upload único (name é string), transforma em array de 1 elemento
+        
         if (!is_array($fileData['name'])) {
             return [$fileData];
         }
 
-        // Se for upload múltiplo, reorganiza o array do PHP
+        
         $normalized = [];
         $count = count($fileData['name']);
         for ($i = 0; $i < $count; $i++) {
@@ -65,9 +62,7 @@ class Request
         return $normalized;
     }
 
-    /**
-     * Retorna um ÚNICO arquivo (para uploads simples, sem "[]").
-     */
+    
     public function file(string $key): ?array
     {
         $files = $this->files($key);

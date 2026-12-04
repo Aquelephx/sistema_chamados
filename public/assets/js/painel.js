@@ -1,4 +1,3 @@
-// Escapa texto antes de colocar em innerHTML (evita que um nome/categoria com <script> rode no painel).
 function esc(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -11,10 +10,9 @@ document.addEventListener('DOMContentLoaded', function() {
     Chart.defaults.color = '#94a3b8';
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.font.size = 11;
-    
-    // Otimização: impede lag
-    Chart.defaults.animation = false; 
-    Chart.defaults.devicePixelRatio = 1; 
+
+    Chart.defaults.animation = false;
+    Chart.defaults.devicePixelRatio = 1;
 
     const palette = {
         fila: '#f59e0b',
@@ -35,7 +33,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Adicionado o 'evolucao' aqui
     let charts = { categoria: null, prioridade: null, tecnicos: null, status: null, evolucao: null };
 
     function atualizarRelogio() {
@@ -51,7 +48,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const res = await fetch(window.APP_BASE_URL + '/api/indicadores');
             const data = await res.json();
 
-            // Cards
             document.getElementById('card-fila').innerText = data.gerais.fila;
             document.getElementById('card-atendimento').innerText = data.gerais.atendimento;
             document.getElementById('card-encerrados').innerText = data.gerais.encerrados;
@@ -62,7 +58,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const m = data.gerais.tempo_medio % 60;
             document.getElementById('card-tempo').innerText = `${h}:${m.toString().padStart(2, '0')}`;
 
-            // Tabelas
             let htmlSla = '';
             data.sla_prazos.forEach(s => htmlSla += `<tr><td style="text-transform: capitalize;">${esc(s.prioridade)}</td><td>${esc(s.prazo_horas)} h</td></tr>`);
             document.getElementById('tabela-sla-corpo').innerHTML = htmlSla;
@@ -97,7 +92,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function renderizarGraficos(data) {
-        // Categoria
         if (!charts.categoria) {
             charts.categoria = new Chart(document.getElementById('chart-categoria'), {
                 type: 'bar',
@@ -116,10 +110,9 @@ document.addEventListener('DOMContentLoaded', function() {
             charts.categoria.data.datasets[0].data = data.tabela_categorias.map(c => c.fila);
             charts.categoria.data.datasets[1].data = data.tabela_categorias.map(c => c.atendimento);
             charts.categoria.data.datasets[2].data = data.tabela_categorias.map(c => c.encerrados);
-            charts.categoria.update('none'); 
+            charts.categoria.update('none');
         }
 
-        // Prioridade
         if (!charts.prioridade) {
             charts.prioridade = new Chart(document.getElementById('chart-prioridade'), {
                 type: 'bar',
@@ -141,7 +134,6 @@ document.addEventListener('DOMContentLoaded', function() {
             charts.prioridade.update('none');
         }
 
-        // Técnicos
         if (!charts.tecnicos) {
             charts.tecnicos = new Chart(document.getElementById('chart-tecnicos'), {
                 type: 'bar',
@@ -149,10 +141,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 options: {
                     ...chartOptions,
                     plugins: { ...chartOptions.plugins, legend: { display: false } },
-                    scales: { 
-                        ...chartOptions.scales, 
+                    scales: {
+                        ...chartOptions.scales,
                         x: { ticks: { maxRotation: 45, minRotation: 45, font: { size: 9 } } },
-                        y: { ...chartOptions.scales.y, ticks: { precision: 0, callback: v => v + ' min' } } 
+                        y: { ...chartOptions.scales.y, ticks: { precision: 0, callback: v => v + ' min' } }
                     }
                 }
             });
@@ -162,7 +154,6 @@ document.addEventListener('DOMContentLoaded', function() {
             charts.tecnicos.update('none');
         }
 
-        // Status (Pizza)
         const statusFormatado = { 'aberto': 'Aberto', 'em_andamento': 'Em Atendimento', 'aguardando': 'Aguardando', 'resolvido': 'Resolvido', 'fechado': 'Fechado' };
         const stLabels = data.status_totais.map(s => statusFormatado[s.status] || s.status);
         const stData = data.status_totais.map(s => s.qtd);
@@ -190,7 +181,6 @@ document.addEventListener('DOMContentLoaded', function() {
             charts.status.update('none');
         }
 
-        // Evolução Mensal (Gráfico de Linhas)
         const chartEvolucaoEl = document.getElementById('chart-evolucao');
         if (chartEvolucaoEl) { // Só roda se o canvas existir no HTML
             const evoLabels = data.evolucao_mensal.map(e => e.label);
@@ -241,5 +231,5 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     carregarDados();
-    setInterval(carregarDados, 15000); 
+    setInterval(carregarDados, 15000);
 });

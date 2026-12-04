@@ -44,7 +44,6 @@
             <small style="color: var(--texto-suave); font-size: 0.8rem;">O tempo já vem calculado. Ajuste se achar necessário.</small>
         </div>
 
-        <!-- CAMPO PÚBLICO (O Solicitante vai ver) -->
         <div class="campo" style="margin-bottom: 20px; padding: 16px; background: var(--ok-leve-bg); border: 1px solid var(--ok-leve-borda); border-radius: 8px;">
             <label class="rot" style="color: var(--ok-leve-texto);">Mensagem para o Solicitante (Público) *</label>
             <p style="font-size: 0.8rem; color: var(--ok-leve-texto); margin: 4px 0 8px;">
@@ -53,7 +52,6 @@
             <textarea name="solucao_publica" rows="3" required placeholder="Ex: O Microsoft Office foi reinstalado e ativado. Por favor, reinicie o computador para concluir."></textarea>
         </div>
 
-        <!-- CAMPO INTERNO (Só o TI vai ver) -->
         <div class="campo" style="margin-bottom: 20px; padding: 16px; background: var(--amarelo-leve-bg); border: 1px solid var(--amarelo-leve-borda); border-radius: 8px;">
             <label class="rot" style="color: var(--amarelo-leve-texto);">Notas Internas de TI (Privado) *</label>
             <p style="font-size: 0.8rem; color: var(--amarelo-leve-texto); margin: 4px 0 8px;">
@@ -70,6 +68,5 @@
     const todosEquipamentos = <?= json_encode(array_map(fn($e) => $e->nome, $equipamentos)) ?>;
     const mapaEquipamentos = <?= json_encode($mapaEquipamentos) ?>;
 </script>
-<!-- O selects.js deve ser carregado AQUI se você ainda não colocou no layout -->
 <script src="<?= \App\Core\Asset::url('/assets/js/selects.js') ?>"></script>
 <script src="<?= \App\Core\Asset::url('/assets/js/chamado-fechar.js') ?>"></script>

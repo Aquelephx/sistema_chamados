@@ -69,9 +69,7 @@ abstract class AbstractRepository
         return (int) $this->db->lastInsertId();
     }
 
-    /**
-     * Atualiza um registro existente no banco.
-     */
+    
     public function update(int $id, array $data): bool
     {
         if ($id <= 0) {

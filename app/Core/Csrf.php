@@ -6,9 +6,7 @@ namespace App\Core;
 
 class Csrf
 {
-    /**
-     * Gera um token (se não existir) e retorna.
-     */
+    
     public static function token(): string
     {
         Session::iniciar();
@@ -18,18 +16,14 @@ class Csrf
         return $_SESSION['csrf_token'];
     }
 
-    /**
-     * Retorna o campo input HTML oculto para colocar nos formulários.
-     */
+    
     public static function field(): string
     {
         $token = self::token();
         return '<input type="hidden" name="_token" value="' . htmlspecialchars($token) . '">';
     }
 
-    /**
-     * Verifica se o token enviado é válido.
-     */
+    
     public static function validate(?string $token): bool
     {
         Session::iniciar();

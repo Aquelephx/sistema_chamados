@@ -15,7 +15,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ===== HEADER ===== */
 header {
     display: flex;
     justify-content: space-between;
@@ -51,7 +50,6 @@ header {
     font-weight: 500;
 }
 
-/* ===== CARDS DO TOPO ===== */
 .cards-topo {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -99,7 +97,6 @@ header {
 .c-roxo    { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); }
 .c-vermelho{ background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
 
-/* ===== BLOCOS (Tabelas + Gráficos) ===== */
 .grid-linha {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -135,7 +132,6 @@ header {
     border-radius: 2px;
 }
 
-/* ===== TABELAS ===== */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -162,7 +158,6 @@ tr:last-child td { border-bottom: 0; }
 tr:hover td { background: rgba(59, 130, 246, 0.06); }
 .center { text-align: center; }
 
-/* ===== GRÁFICOS ===== */
 .chart-container {
     position: relative;
     height: 200px;
@@ -179,7 +174,6 @@ tr:hover td { background: rgba(59, 130, 246, 0.06); }
     width: 180px;
 }
 
-/* ===== FOOTER ===== */
 footer {
     margin-top: auto;
     display: flex;
@@ -191,7 +185,6 @@ footer {
     font-weight: 500;
 }
 
-/* ===== RESPONSIVO ===== */
 @media (max-width: 1100px) {
     .cards-topo { grid-template-columns: repeat(4, 1fr); }
 }
@@ -203,7 +196,6 @@ footer {
     .chart-container { height: 180px; }
 }
 
-/* ===== REFORÇO VISUAL: RELÓGIO E DATA ===== */
 .header-data {
     display: flex;
     flex-direction: column;
@@ -231,7 +223,6 @@ footer {
     line-height: 1 !important;
 }
 
-/* ===== CORREÇÕES DE LAYOUT (RODAPÉ E CELULAR) ===== */
 .menu-rodape {
     display: flex;
     gap: 20px;
@@ -248,26 +239,23 @@ footer {
     .bloco { padding: 12px; }
     .bloco h3 { font-size: 10px; }
     td, th { padding: 6px 4px; font-size: 11px; }
-    
-    /* Dá um espaço para o botão do som não cobrir a tabela */
+
     body { padding-bottom: 80px; }
 }
 
-/* Cores que faltaram para os cards de Total e SLA */
 .c-azul-escuro {
-    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); /* Azul Ciano forte */
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
 }
 .c-verde-claro {
-    background: linear-gradient(135deg, #10b981 0%, #047857 100%); /* Verde Esmeralda */
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
 }
 
-/* Ajuste de Grid Responsivo para os Cards */
 @media (max-width: 1100px) {
     .cards-topo { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 768px) {
-    .cards-topo { 
-        grid-template-columns: repeat(2, 1fr); /* 2 colunas no celular */
+    .cards-topo {
+        grid-template-columns: repeat(2, 1fr);
         gap: 8px;
     }
     .card { padding: 12px 10px; }
@@ -275,7 +263,6 @@ footer {
     .card .titulo { font-size: 8px; }
 }
 
-/* ===== RELÓGIO ESTILIZADO ===== */
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&display=swap');
 
 .header-right {
@@ -285,7 +272,7 @@ footer {
 }
 
 .relogio {
-    font-family: 'JetBrains Mono', monospace; /* Fonte monoespaçada */
+    font-family: 'JetBrains Mono', monospace;
     font-size: 22px;
     font-weight: 700;
     color: #e2e8f0;
@@ -299,7 +286,6 @@ footer {
     overflow: hidden;
 }
 
-/* Efeito de brilho passando */
 .relogio::after {
     content: '';
     position: absolute;
@@ -313,7 +299,6 @@ footer {
     100% { left: 200%; }
 }
 
-/* ===== BOTÃO VOLTAR NO PAINEL ===== */
 .header-esquerda {
     display: flex;
     align-items: center;

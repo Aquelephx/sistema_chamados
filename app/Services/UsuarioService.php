@@ -28,12 +28,12 @@ class UsuarioService
             return Result::error('A nova senha e a confirmação não coincidem.');
         }
 
-        // Mesma regra do cadastro (8+ caracteres, maiúscula, minúscula e número).
+        
         if ($erroSenha = \App\Core\SenhaPolitica::validar($novaSenha)) {
             return Result::error($erroSenha);
         }
 
-        // Evita "trocar" a senha temporária por ela mesma.
+        
         if (password_verify($novaSenha, $usuario->senha_hash)) {
             return Result::error('A nova senha deve ser diferente da atual.');
         }
@@ -45,7 +45,7 @@ class UsuarioService
             'trocar_senha' => 0
         ]);
 
-        // Senha nova = acessos antigos perdem a validade (outros dispositivos "lembrados").
+        
         (new \App\Repositories\SessaoLembradaRepository())->deletarPorUsuario($usuario->id);
 
         return Result::ok('Senha alterada com sucesso.');
@@ -58,7 +58,7 @@ class UsuarioService
             return Result::error('Usuário não encontrado.');
         }
 
-        // Senha de 10 caracteres (igual o Claude fez)
+        
         $alfabeto = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
         $novaSenha = '';
         
@@ -68,17 +68,17 @@ class UsuarioService
 
         $hash = password_hash($novaSenha, PASSWORD_DEFAULT);
 
-        // A MÁGICA QUE O CLAUDE FEZ: Transação com limpeza
+        
         Database::transaction(function (\PDO $pdo) use ($usuarioId, $usuario, $hash) {
-            // 1. Atualiza a senha e obriga a troca
+            
             $pdo->prepare("UPDATE usuarios SET senha_hash = ?, trocar_senha = 1, pediu_senha_em = NULL WHERE id = ?")
                 ->execute([$hash, $usuarioId]);
 
-            // 2. Apaga sessões lembradas (desconecta de todos os dispositivos)
+            
             $pdo->prepare("DELETE FROM sessoes_lembradas WHERE usuario_id = ?")
                 ->execute([$usuarioId]);
 
-            // 3. Apaga tentativas de login (desbloqueia a conta)
+            
             $pdo->prepare("DELETE FROM tentativas_login WHERE email = ?")
                 ->execute([$usuario->email]);
         });
@@ -86,10 +86,7 @@ class UsuarioService
         return Result::ok($novaSenha);
     }
 
-    /**
-     * Decisão do administrador sobre uma conta: 'aprovado' ou 'rejeitado'.
-     * Rejeitar também derruba sessões "lembradas"; aprovar libera o login na hora.
-     */
+    
     public function decidirAprovacao(int $usuarioId, string $decisao, int $adminId): Result
     {
         if (!in_array($decisao, ['aprovado', 'rejeitado'], true)) {
@@ -127,7 +124,7 @@ class UsuarioService
             $this->repo->update($usuarioId, ['ativo' => 1]);
             return Result::ok('Conta reativada.');
         } else {
-            // Desativar e limpar sessões
+            
             Database::transaction(function (\PDO $pdo) use ($usuarioId) {
                 $pdo->prepare("UPDATE usuarios SET ativo = 0, pediu_senha_em = NULL WHERE id = ?")
                     ->execute([$usuarioId]);

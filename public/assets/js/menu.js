@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', function() {
         fundo.addEventListener('click', fecharMenu);
     }
 
-    // Fecha o menu se clicar em algum link dentro dele
     const links = menu.querySelectorAll('a');
     links.forEach(link => link.addEventListener('click', fecharMenu));
 });

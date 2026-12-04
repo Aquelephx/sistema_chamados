@@ -1,12 +1,4 @@
-/* =========================================================
-   SISTEMA DE CHAMADOS — FOLHA DE ESTILOS
-   Tema claro + Dark Mode
-   ========================================================= */
 
-
-/* =========================================================
-   01. VARIÁVEIS E CONFIGURAÇÕES GERAIS
-   ========================================================= */
 
 :root {
     --principal: #1d4a8f;
@@ -55,11 +47,6 @@ main {
     margin: 0 auto;
     padding: 24px 16px 48px;
 }
-
-
-/* =========================================================
-   02. TÍTULOS E LINKS
-   ========================================================= */
 
 h1,
 h2 {
@@ -114,11 +101,6 @@ a.btn:hover {
     color: #fff;
     text-decoration: none;
 }
-
-
-/* =========================================================
-   03. FORMULÁRIOS E CAMPOS
-   ========================================================= */
 
 input:not([type="hidden"]),
 select,
@@ -213,11 +195,6 @@ textarea {
     font-weight: 600;
 }
 
-
-/* =========================================================
-   04. BOTÕES
-   ========================================================= */
-
 button,
 input[type="submit"] {
     padding: 10px 22px;
@@ -260,11 +237,6 @@ button.link:hover {
     background: transparent;
 }
 
-
-/* =========================================================
-   05. TABELAS
-   ========================================================= */
-
 .tabela {
     overflow-x: auto;
     border: 1px solid var(--borda);
@@ -299,7 +271,6 @@ tr:nth-child(even) td {
     background: #f8f9fb;
 }
 
-/* Selects nativos usados nas tabelas administrativas. */
 .tabela select {
     width: 100%;
     min-height: 38px;
@@ -317,11 +288,6 @@ tr:nth-child(even) td {
     -webkit-appearance: none;
 }
 
-
-/* =========================================================
-   06. BADGES DE PRIORIDADE E STATUS
-   ========================================================= */
-
 .badge {
     display: inline-block;
     padding: 2px 10px;
@@ -331,7 +297,6 @@ tr:nth-child(even) td {
     white-space: nowrap;
 }
 
-/* Prioridades */
 .p-baixa {
     background: #e3f2e6;
     color: var(--sucesso);
@@ -352,7 +317,6 @@ tr:nth-child(even) td {
     color: var(--perigo);
 }
 
-/* Status */
 .s-aberto {
     background: #e1ecf8;
     color: var(--principal);
@@ -377,11 +341,6 @@ tr:nth-child(even) td {
     background: #f3e8ff;
     color: #6b21a8;
 }
-
-
-/* =========================================================
-   07. CABEÇALHO E MENU
-   ========================================================= */
 
 .header-principal {
     position: relative;
@@ -492,11 +451,6 @@ tr:nth-child(even) td {
     display: block;
 }
 
-
-/* =========================================================
-   08. CARTÕES E DETALHES DO CHAMADO
-   ========================================================= */
-
 .voltar {
     display: inline-block;
     margin-bottom: 12px;
@@ -565,11 +519,6 @@ tr:nth-child(even) td {
     line-height: 1.55;
 }
 
-
-/* =========================================================
-   09. GALERIA DE FOTOS
-   ========================================================= */
-
 .galeria {
     display: flex;
     flex-wrap: wrap;
@@ -602,11 +551,6 @@ tr:nth-child(even) td {
     display: inline;
     margin-left: 6px;
 }
-
-
-/* =========================================================
-   10. LISTA DE CHAMADOS
-   ========================================================= */
 
 .lista-chamados {
     display: flex;
@@ -682,11 +626,6 @@ tr:nth-child(even) td {
     letter-spacing: .05em;
 }
 
-
-/* =========================================================
-   11. FILTROS
-   ========================================================= */
-
 .filtros {
     display: flex;
     flex-direction: column;
@@ -715,11 +654,6 @@ tr:nth-child(even) td {
     font-weight: 600;
     cursor: pointer;
 }
-
-
-/* =========================================================
-   12. HISTÓRICO E COMENTÁRIOS
-   ========================================================= */
 
 .linha-tempo {
     margin: 0;
@@ -794,11 +728,6 @@ tr:nth-child(even) td {
     max-width: none;
     margin-bottom: 10px;
 }
-
-
-/* =========================================================
-   13. SELECT PERSONALIZADO
-   ========================================================= */
 
 .sel {
     position: relative;
@@ -902,11 +831,6 @@ tr:nth-child(even) td {
     font-weight: 700;
 }
 
-
-/* =========================================================
-   14. SLA
-   ========================================================= */
-
 .sla-badge {
     display: inline-block;
     padding: 4px 8px;
@@ -940,11 +864,6 @@ tr:nth-child(even) td {
     background: #f3f4f6;
     color: #4b5563;
 }
-
-
-/* =========================================================
-   15. PAGINAÇÃO
-   ========================================================= */
 
 .paginacao {
     display: flex;
@@ -988,11 +907,6 @@ tr:nth-child(even) td {
     opacity: .5;
     background: #f8f9fa;
 }
-
-
-/* =========================================================
-   16. RESUMO DO TÉCNICO
-   ========================================================= */
 
 .resumo-tecnico {
     display: grid;
@@ -1061,11 +975,6 @@ tr:nth-child(even) td {
 .resumo-verde {
     background: linear-gradient(135deg, #10b981, #059669);
 }
-
-
-/* =========================================================
-   17. WIZARD DE ABERTURA DE CHAMADO
-   ========================================================= */
 
 .wizard-progress {
     display: flex;
@@ -1164,11 +1073,6 @@ tr:nth-child(even) td {
 .wizard-actions button.sec:hover {
     background: #e2e8f0;
 }
-
-
-/* =========================================================
-   18. UPLOAD DE ARQUIVOS E FOTOS
-   ========================================================= */
 
 .input-file {
     display: block;
@@ -1333,11 +1237,6 @@ tr:nth-child(even) td {
     background: #b91c1c;
 }
 
-
-/* =========================================================
-   19. AVATAR E PERFIL
-   ========================================================= */
-
 .avatar-preview {
     display: flex;
     align-items: center;
@@ -1381,11 +1280,6 @@ tr:nth-child(even) td {
 .btn-escolher-foto:hover {
     background: #2563eb;
 }
-
-
-/* =========================================================
-   20. MODAL DE RECORTE DE FOTO
-   ========================================================= */
 
 .modal-crop {
     position: fixed;
@@ -1474,7 +1368,6 @@ tr:nth-child(even) td {
     text-align: center;
 }
 
-/* Cropper.js */
 .cropper-view-box {
     border-radius: 50% !important;
     outline: 2px solid rgba(255, 255, 255, .95) !important;
@@ -1491,11 +1384,6 @@ tr:nth-child(even) td {
 .cropper-modal {
     display: none !important;
 }
-
-
-/* =========================================================
-   21. MODAL DE CONFIRMAÇÃO
-   ========================================================= */
 
 .modal-overlay {
     position: fixed;
@@ -1573,11 +1461,6 @@ tr:nth-child(even) td {
 .btn-perigo:hover {
     background: #b91c1c;
 }
-
-
-/* =========================================================
-   22. AUTENTICAÇÃO (LOGIN E CADASTRO)
-   ========================================================= */
 
 .auth-form {
     display: flex;
@@ -1679,11 +1562,6 @@ tr:nth-child(even) td {
     font-weight: 700;
 }
 
-
-/* =========================================================
-   23. ANIMAÇÕES
-   ========================================================= */
-
 @keyframes aparecer-menu {
     from {
         opacity: 0;
@@ -1730,7 +1608,6 @@ tr:nth-child(even) td {
     }
 }
 
-/* Mantida para compatibilidade com possíveis referências no JavaScript. */
 @keyframes slideWizard {
     from {
         opacity: 0;
@@ -1742,11 +1619,6 @@ tr:nth-child(even) td {
         transform: translateX(0);
     }
 }
-
-
-/* =========================================================
-   24. AJUSTES PARA DESKTOP
-   ========================================================= */
 
 @media (min-width: 701px) {
     .tabela table td {
@@ -1799,11 +1671,6 @@ tr:nth-child(even) td {
     }
 }
 
-
-/* =========================================================
-   25. AJUSTES PARA CELULAR
-   ========================================================= */
-
 @media (max-width: 700px) {
     main {
         padding: 16px 12px 40px;
@@ -1818,7 +1685,6 @@ tr:nth-child(even) td {
         width: 100%;
     }
 
-    /* Tabelas no formato de cartões. */
     .cartoes {
         overflow: visible;
         border: 0;
@@ -1874,7 +1740,6 @@ tr:nth-child(even) td {
         background: transparent;
     }
 
-    /* Ações dentro dos cartões. */
     .cartoes td[data-label="Ações"] > div {
         justify-content: flex-start;
         width: 100%;
@@ -1888,7 +1753,6 @@ tr:nth-child(even) td {
         width: 100%;
     }
 
-    /* Formulários dentro das tabelas. */
     .tabela table td form {
         display: flex;
         flex-direction: column;
@@ -1905,7 +1769,6 @@ tr:nth-child(even) td {
         margin-bottom: 6px;
     }
 
-    /* Resumo do técnico. */
     .resumo-tecnico {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1927,7 +1790,6 @@ tr:nth-child(even) td {
         font-size: .65rem;
     }
 
-    /* Autenticação. */
     .auth-form {
         gap: 12px;
     }
@@ -1939,18 +1801,26 @@ tr:nth-child(even) td {
     }
 }
 
-
-/* =========================================================
-   26. DARK MODE
-   Integrado com tema.js: a classe fica no elemento <html>.
-   ========================================================= */
-
 html.dark-mode {
-    --principal: #14274a;
-    --fundo: #0f172a;
-    --card: #1e293b;
-    --texto: #f1f5f9;
-    --borda: #334155;
+    --principal: #12254a;
+    --fundo: #0a101f;
+    --card: #121b30;
+    --card-2: #182340;
+    --card-3: #20305a;
+    --texto: #e8edf6;
+    --texto-suave: #93a1bb;
+    --borda: #243252;
+    --borda-forte: #34476f;
+    --link: #5a9bf6;
+    --acento: #2f6fe0;
+    --acento-forte: #2457c5;
+    --anel-foco: 0 0 0 3px rgba(90, 155, 246, .28);
+    --sombra: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -8px rgba(0, 0, 0, .55);
+
+    --sucesso: #18a105;
+    --alerta: #fcd34d;
+    --perigo: #ff1313;
+    --cinza: #93a1bb;
 
     color-scheme: dark;
     background: var(--fundo);
@@ -1961,7 +1831,20 @@ html.dark-mode body {
     color: var(--texto);
 }
 
-/* Textos principais e secundários. */
+html.dark-mode ::selection {
+    background: rgba(90, 155, 246, .35);
+    color: #fff;
+}
+
+html.dark-mode a {
+    color: var(--link);
+}
+
+html.dark-mode :focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
 html.dark-mode h1,
 html.dark-mode h2,
 html.dark-mode h3,
@@ -1981,14 +1864,13 @@ html.dark-mode .ci-num,
 html.dark-mode .auth-links,
 html.dark-mode .galeria figcaption,
 html.dark-mode .voltar {
-    color: #94a3b8;
+    color: var(--texto-suave);
 }
 
 html.dark-mode .voltar:hover {
     color: var(--texto);
 }
 
-/* Cartões e containers. */
 html.dark-mode .cartao-pg,
 html.dark-mode .chamado-item,
 html.dark-mode .tabela,
@@ -1996,15 +1878,20 @@ html.dark-mode .modal-box {
     border-color: var(--borda);
     background: var(--card);
     color: var(--texto);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, .2);
+    box-shadow: none;
+}
+
+
+html.dark-mode .chamado-item:hover {
+    border-color: var(--borda-forte);
+    box-shadow: none;
 }
 
 html.dark-mode .descricao {
     border-color: var(--link);
-    background: #273449;
+    background: var(--card-2);
 }
 
-/* Cards de tabela no celular. */
 html.dark-mode .cartoes tr {
     border-color: var(--borda);
     background: var(--card);
@@ -2016,55 +1903,120 @@ html.dark-mode .cartoes td {
 }
 
 html.dark-mode .cartoes td::before {
-    color: #94a3b8;
+    color: var(--texto-suave);
 }
 
-/* Campos e formulários. */
-html.dark-mode input:not([type="hidden"]),
+html.dark-mode input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
 html.dark-mode select,
 html.dark-mode textarea,
 html.dark-mode .campo input,
 html.dark-mode .campo select {
     border-color: var(--borda);
-    background-color: #172338;
+    background-color: #0d1527;
     color: var(--texto);
 }
 
 html.dark-mode input::placeholder,
 html.dark-mode textarea::placeholder {
-    color: #94a3b8;
+    color: #6b7a96;
 }
 
 html.dark-mode input:focus,
 html.dark-mode select:focus,
 html.dark-mode textarea:focus {
     border-color: var(--link);
+    box-shadow: none;
 }
 
 html.dark-mode .campo input:focus,
 html.dark-mode .campo select:focus {
-    background: var(--card);
+    background: #0f192f;
 }
 
-/* Select personalizado. */
+html.dark-mode input[type="checkbox"],
+html.dark-mode input[type="radio"] {
+    accent-color: var(--acento);
+}
+
+html.dark-mode button,
+html.dark-mode input[type="submit"] {
+    background: var(--acento);
+    color: #fff;
+    box-shadow: none;
+}
+
+html.dark-mode button:hover,
+html.dark-mode input[type="submit"]:hover {
+    background: var(--acento-forte);
+}
+
+html.dark-mode button:active {
+    transform: translateY(1px);
+}
+
+html.dark-mode button.perigo {
+    border-color: rgba(248, 113, 113, .55);
+    background: rgba(239, 68, 68, .10);
+    color: #fca5a5;
+    box-shadow: none;
+}
+
+html.dark-mode button.perigo:hover {
+    border-color: #ef4444;
+    background: #dc2626;
+    color: #fff;
+}
+
+html.dark-mode button.link {
+    background: transparent;
+    box-shadow: none;
+    color: #fca5a5;
+}
+
+html.dark-mode .btn-mini.ok {
+    background: #34b98a;
+}
+
+html.dark-mode .btn-mini.aviso {
+    background: #f3a81a;
+    color: #1b1303;
+}
+
+html.dark-mode .header-principal button,
+html.dark-mode .header-principal button:hover {
+    background: transparent;
+    box-shadow: none;
+}
+
+html.dark-mode .header-principal .btn-tema:hover,
+html.dark-mode .header-principal .btn-menu:hover {
+    background: rgba(255, 255, 255, .12);
+}
+
 html.dark-mode .sel-botao,
 html.dark-mode .sel-botao:hover,
 html.dark-mode .sel-botao:focus,
 html.dark-mode .sel-botao:active,
 html.dark-mode .sel.aberto .sel-botao {
     border-color: var(--borda) !important;
-    background: #172338 !important;
+    background: #0d1527 !important;
     color: var(--texto) !important;
-    box-shadow: none !important;
+    box-shadow: none;
+}
+
+html.dark-mode .sel-botao:hover {
+    border-color: var(--borda-forte) !important;
 }
 
 html.dark-mode .sel.aberto .sel-botao {
     border-color: var(--link) !important;
+    box-shadow: none;
 }
 
 html.dark-mode .sel-lista {
-    border-color: var(--borda);
-    background: var(--card);
+    border-color: var(--borda-forte);
+    background: var(--card-2);
+    box-shadow: none;
 }
 
 html.dark-mode .sel-lista li {
@@ -2072,22 +2024,23 @@ html.dark-mode .sel-lista li {
 }
 
 html.dark-mode .sel-lista li:hover {
-    background: #334155;
+    background: var(--card-3);
 }
 
 html.dark-mode .sel-lista li[aria-selected="true"] {
-    background: var(--link) !important;
+    background: var(--acento) !important;
     color: #fff !important;
 }
 
-/* Cabeçalho e menu. */
 html.dark-mode .header-principal {
-    background: var(--principal);
+    background: #14295a;
+    box-shadow: none;
 }
 
 html.dark-mode .menu-suspenso {
-    border-color: var(--borda);
-    background: var(--card);
+    border-color: var(--borda-forte);
+    background: var(--card-2);
+    box-shadow: none;
 }
 
 html.dark-mode .menu-suspenso a {
@@ -2096,13 +2049,13 @@ html.dark-mode .menu-suspenso a {
 }
 
 html.dark-mode .menu-suspenso a:hover {
-    background: #334155;
+    background: var(--card-3);
 }
 
-/* Tabelas. */
 html.dark-mode th {
-    background: #172338;
-    color: var(--texto);
+    background: #0f1830;
+    color: var(--texto-suave);
+    letter-spacing: .4px;
 }
 
 html.dark-mode td {
@@ -2115,106 +2068,167 @@ html.dark-mode tr:nth-child(even) td {
 }
 
 html.dark-mode tr:hover td {
-    background: rgba(255, 255, 255, .05);
+    background: rgba(90, 155, 246, .07);
 }
 
 html.dark-mode .tabela select {
     border-color: var(--borda);
-    background-color: #172338;
+    background-color: #0d1527;
     color: var(--texto);
 }
 
-/* Histórico e comentários. */
+html.dark-mode .p-baixa,
+html.dark-mode .s-resolvido {
+    background: rgba(52, 211, 153, .14);
+    color: #6ee7b7;
+}
+
+html.dark-mode .p-media,
+html.dark-mode .s-aberto {
+    background: rgba(90, 155, 246, .16);
+    color: #9cc4ff;
+}
+
+html.dark-mode .p-alta,
+html.dark-mode .s-em_andamento {
+    background: rgba(251, 191, 36, .14);
+    color: #fcd34d;
+}
+
+html.dark-mode .p-urgente {
+    background: rgba(248, 113, 113, .16);
+    color: #fca5a5;
+}
+
+html.dark-mode .s-fechado {
+    background: rgba(148, 163, 184, .16);
+    color: #b6c2d9;
+}
+
+html.dark-mode .badge.s-aguardando {
+    background: rgba(167, 139, 250, .16);
+    color: #c4b5fd;
+}
+
+html.dark-mode .resumo-card {
+    box-shadow: none;
+}
+
+html.dark-mode .resumo-laranja {
+    background: #d98e04;
+}
+
+html.dark-mode .resumo-azul {
+    background: #3b7ef0;
+}
+
+html.dark-mode .resumo-vermelho {
+    background: #e04848;
+}
+
+html.dark-mode .resumo-verde {
+    background: #1fae82;
+}
+
 html.dark-mode .comentario {
-    background: #273449;
+    background: var(--card-2);
     color: var(--texto);
 }
 
 html.dark-mode .comentario.meu {
-    background: #243d60;
+    background: #1b3260;
 }
 
 html.dark-mode .com-cab small,
 html.dark-mode .linha-tempo small {
-    color: #94a3b8;
+    color: var(--texto-suave);
 }
 
 html.dark-mode .linha-tempo {
-    border-color: var(--borda);
+    border-color: var(--borda-forte);
 }
 
 html.dark-mode .linha-tempo li::before {
     border-color: var(--card);
 }
 
-/* Upload de arquivos e fotos. */
 html.dark-mode .input-file,
 html.dark-mode .foto-btn {
-    border-color: #475569;
-    background: #172338;
+    border-color: var(--borda-forte);
+    background: #0d1527;
     color: var(--texto);
+    box-shadow: none;
+}
+
+html.dark-mode .foto-btn:hover,
+html.dark-mode .btn-escolher-foto:hover {
+    border-color: var(--link);
+    background: var(--card-2);
 }
 
 html.dark-mode .foto-previews {
     border-color: var(--borda);
-    background: #172338;
+    background: #0d1527;
 }
 
 html.dark-mode .foto-preview-item {
-    background: #334155;
+    background: var(--card-3);
 }
 
 html.dark-mode .foto-contador {
-    color: #94a3b8;
+    color: var(--texto-suave);
 }
 
-/* Avatar. */
 html.dark-mode .avatar-preview {
     border-color: var(--card);
-    outline-color: var(--borda);
-    background: #334155;
+    outline-color: var(--borda-forte);
+    background: var(--card-3);
 }
 
-/* Modais. */
+html.dark-mode .modal-box {
+    box-shadow: none;
+}
+
 html.dark-mode .modal-header,
 html.dark-mode .modal-footer {
     border-color: var(--borda);
-    background: #172338;
+    background: #0f1830;
 }
 
 html.dark-mode .modal-header h3 {
-    color: #93c5fd;
+    color: #9cc4ff;
 }
 
 html.dark-mode .btn-cancelar {
-    background: #334155;
+    background: var(--card-3);
     color: var(--texto);
+    box-shadow: none;
 }
 
 html.dark-mode .btn-cancelar:hover {
-    background: #475569;
+    background: #2b3f70;
 }
 
-/* Wizard. */
 html.dark-mode .wizard-step-indicator .circle {
-    border-color: var(--borda);
-    background: #273449;
-    color: #94a3b8;
+    border-color: var(--borda-forte);
+    background: var(--card-2);
+    color: var(--texto-suave);
 }
 
 html.dark-mode .wizard-step-indicator.active .circle {
     border-color: var(--link);
-    background: var(--link);
+    background: var(--acento);
     color: #fff;
+    box-shadow: none;
 }
 
 html.dark-mode .wizard-step-indicator.active span {
-    color: #93c5fd;
+    color: #9cc4ff;
 }
 
 html.dark-mode .wizard-step-indicator.completed .circle {
-    border-color: #35634a;
-    background: #183b2b;
+    border-color: #2f6b52;
+    background: #123a2c;
     color: #86efac;
 }
 
@@ -2229,16 +2243,16 @@ html.dark-mode .wizard-actions {
 }
 
 html.dark-mode .wizard-actions button.sec {
-    border-color: #475569;
-    background: #273449;
-    color: #bfdbfe;
+    border-color: var(--borda-forte);
+    background: var(--card-2);
+    color: #bcd6ff;
+    box-shadow: none;
 }
 
 html.dark-mode .wizard-actions button.sec:hover {
-    background: #334155;
+    background: var(--card-3);
 }
 
-/* Paginação. */
 html.dark-mode .paginacao a,
 html.dark-mode .paginacao span {
     border-color: var(--borda);
@@ -2248,38 +2262,42 @@ html.dark-mode .paginacao span {
 
 html.dark-mode .paginacao a:hover {
     border-color: var(--link);
-    background: #273449;
-    color: #bfdbfe;
+    background: var(--card-2);
+    color: #bcd6ff;
 }
 
 html.dark-mode .paginacao .atual {
-    border-color: var(--link);
-    background: var(--link);
+    border-color: var(--acento);
+    background: var(--acento);
     color: #fff;
 }
 
 html.dark-mode .paginacao .desabilitado {
-    background: #172338;
+    background: #0d1527;
+    opacity: .6;
 }
 
-/* Avisos mantêm suas cores de identificação, com menos brilho. */
-html.dark-mode .aviso {
-    filter: brightness(.8) saturate(1.2);
+
+html.dark-mode .alerta {
+    box-shadow: none;
 }
 
-/* Transições discretas entre os temas. */
+html.dark-mode .usr-dados small,
+html.dark-mode .usr-form label {
+    color: var(--texto-suave);
+}
+
+html.dark-mode .usr-avatar {
+    background: #2f6fe0;
+}
+
 html.dark-mode body,
 html.dark-mode .cartao-pg,
 html.dark-mode .chamado-item,
-html.dark-mode .tabela,
-html.dark-mode input,
-html.dark-mode select,
-html.dark-mode textarea {
-    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+html.dark-mode .tabela {
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-/* =========================================
-   CORREÇÃO VISUAL DOS BOTÕES DO HEADER
-   ========================================= */
+
 .header-principal .btn-tema,
 .header-principal .btn-menu {
     display: flex;
@@ -2298,12 +2316,9 @@ html.dark-mode textarea {
 
 .header-principal .btn-tema:hover,
 .header-principal .btn-menu:hover {
-    background: rgba(255, 255, 255, 0.15); /* Só fica aceso no hover */
+    background: rgba(255, 255, 255, 0.15);
 }
 
-/* =========================================
-   AVATAR DO CABEÇALHO
-   ========================================= */
 .avatar-header {
     display: flex;
     align-items: center;
@@ -2327,11 +2342,6 @@ html.dark-mode textarea {
     font-weight: bold;
 }
 
-/* =========================================================
-   ALERTAS (erro / aviso / sucesso)
-   As variáveis --erro-texto, --alerta-bg etc. eram usadas nas views
-   mas nunca tinham sido definidas; por isso os avisos saíam sem cor.
-   ========================================================= */
 :root {
     --erro-bg: #fef2f2;
     --erro-borda: #dc2626;
@@ -2395,12 +2405,6 @@ html.dark-mode {
     .alerta { animation: none; }
 }
 
-
-/* =========================================================
-   25. TABELAS CENTRALIZADAS E TELA DE USUÁRIOS
-   ========================================================= */
-
-/* Botões pequenos usados nas tabelas administrativas. */
 .btn-mini {
     min-height: 32px;
     padding: 5px 12px;
@@ -2417,7 +2421,6 @@ html.dark-mode {
     background: var(--laranja);
 }
 
-/* Bloco de identificação do usuário: avatar + nome + e-mail. */
 .usr-id {
     display: flex;
     align-items: center;
@@ -2462,7 +2465,6 @@ html.dark-mode {
     font-weight: 700;
 }
 
-/* Formulário de perfil / secretaria / local. */
 .usr-form {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -2492,7 +2494,6 @@ html.dark-mode {
     text-transform: capitalize;
 }
 
-/* Linha de ações. */
 .acoes {
     display: flex;
     flex-wrap: wrap;
@@ -2511,7 +2512,6 @@ html.dark-mode {
 
 @media (min-width: 701px) {
 
-    /* Centraliza títulos e conteúdo de TODAS as tabelas do sistema. */
     .tabela th,
     .tabela td {
         text-align: center;
@@ -2522,7 +2522,6 @@ html.dark-mode {
         vertical-align: middle;
     }
 
-    /* Formulários dentro das células de ação: tamanho do conteúdo, sem esticar. */
     .tabela table td[data-label="Ações"] form {
         width: auto;
         max-width: none;
@@ -2534,7 +2533,6 @@ html.dark-mode {
         margin-top: 0;
     }
 
-    /* Formulário de usuários: grade em vez da linha única espremida. */
     .tabela table td .usr-form {
         display: grid;
         width: 100%;
@@ -2579,23 +2577,24 @@ html.dark-mode {
     }
 }
 
-html.dark-mode .usr-dados small,
-html.dark-mode .usr-form label {
-    color: #94a3b8;
-}
-
-/* Texto do select alinhado à esquerda, com espaço para a seta. */
 .tabela .usr-form select {
     padding-right: 30px;
     text-align: left;
     text-align-last: left;
 }
 
-/* Campos de arquivo escondidos de forma acessível (display:none bloqueia a câmera em alguns navegadores móveis) */
 .foto-oculto {
     position: absolute !important;
     width: 1px; height: 1px;
     opacity: 0;
     overflow: hidden;
     pointer-events: none;
+}
+
+html.dark-mode :focus-visible,
+html.dark-mode input:focus,
+html.dark-mode select:focus,
+html.dark-mode textarea:focus {
+    outline: 2px solid var(--link);
+    outline-offset: 1px;
 }

@@ -25,7 +25,7 @@ class ChamadoService
             return Result::error('O título e a descrição são obrigatórios.');
         }
 
-        // NOVA REGRA DE NEGÓCIO: Local obrigatório
+        
         if (empty($localizacaoId)) {
             return Result::error('Você precisa selecionar o local do problema.');
         }

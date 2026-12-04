@@ -11,8 +11,6 @@ use App\Controllers\ApiController;
 use App\Controllers\PainelController;
 use App\Controllers\RelatorioController;
 
-/** @var App\Core\Router $router */
-
 $router->get('/', [AuthController::class, 'showLogin']); 
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
@@ -55,7 +53,7 @@ $router->post('/usuarios/{id}/status', [UsuarioController::class, 'alterarStatus
 $router->get('/secretarias', [SecretariaController::class, 'index'], ['auth']);
 $router->get('/secretarias/novo', [SecretariaController::class, 'create'], ['auth']);
 $router->post('/secretarias', [SecretariaController::class, 'store'], ['auth']);
-// {numero} = numeração própria da secretaria (1, 2, 3...), não o id do banco.
+
 $router->get('/secretarias/{numero}', [SecretariaController::class, 'show'], ['auth']);
 $router->post('/secretarias/{numero}/locais', [SecretariaController::class, 'storeLocal'], ['auth']);
 $router->post('/secretarias/{numero}/locais/{localId}/status', [SecretariaController::class, 'alterarStatusLocal'], ['auth']);

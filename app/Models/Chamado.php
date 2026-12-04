@@ -28,14 +28,14 @@ class Chamado extends Model
     public int $tempo_pausado_minutos = 0;
     public ?string $motivo_pausa = null;
 
-    // Propriedades virtuais (JOIN)
+    
     public ?string $solicitante_nome = null;
-    public ?string $responsavel_nome = null; // Mantido para compatibilidade
+    public ?string $responsavel_nome = null; 
     public ?string $localizacao_nome = null;
     public ?string $secretaria_nome = null; 
     public ?int $prazo_horas = null;
 
-    // Propriedades para múltiplos responsáveis
+    
     public ?string $responsaveis_ids = null;
     public ?string $responsaveis_nomes = null;
 

@@ -44,14 +44,14 @@ class UsuarioRepository extends AbstractRepository
         return (int) $this->db->query("SELECT COUNT(*) FROM {$this->table} WHERE status_aprovacao = 'pendente'")->fetchColumn();
     }
 
-    /** Monta o WHERE da busca (nome/e-mail) e do filtro de situação. Sempre com parâmetros ligados. */
+    
     private function filtroWhere(string $busca, string $situacao): array
     {
         $where = [];
         $params = [];
 
         if ($busca !== '') {
-            // Escapa % e _ para a pessoa poder buscar esses caracteres literalmente.
+            
             $like = '%' . addcslashes($busca, '\\%_') . '%';
             $where[] = "(nome LIKE :b1 OR email LIKE :b2)";
             $params['b1'] = $like;

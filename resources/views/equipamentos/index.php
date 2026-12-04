@@ -46,7 +46,6 @@
                     </td>
                     <td data-label="Ações">
                         <div style="display: flex; gap: 8px; justify-content: center;">
-                            <!-- Botão de Ativar/Desativar -->
                             <form method="POST" action="<?= \App\Core\Url::to('/equipamentos/' . $eq->id . '/status') ?>" style="margin: 0;">
                                 <?= \App\Core\Csrf::field() ?>
                                 <?php if ($eq->ativo === 1): ?>
@@ -56,7 +55,6 @@
                                 <?php endif; ?>
                             </form>
 
-                            <!-- Botão de Excluir -->
                             <form method="POST" action="<?= \App\Core\Url::to('/equipamentos/' . $eq->id . '/excluir') ?>" style="margin: 0;" data-confirmar="Tem certeza que deseja excluir este equipamento?">
                                 <?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="perigo" style="padding: 5px 10px; font-size: 0.8rem; min-height: 30px;">Excluir</button>

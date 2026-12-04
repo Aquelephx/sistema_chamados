@@ -16,7 +16,7 @@ class TentativaLoginRepository extends AbstractRepository
                 WHERE email = :marcador AND ip = :ip 
                 AND criado_em > DATE_SUB(NOW(), INTERVAL :minutos MINUTE)";
         $stmt = $this->db->prepare($sql);
-        // PDO não aceita bindValue com INTERVAL direto, então limpamos e interpolamos (seguro, pois é int)
+        
         $sql = str_replace(':minutos', (string)$minutos, $sql);
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['marcador' => $marcador, 'ip' => $ip]);

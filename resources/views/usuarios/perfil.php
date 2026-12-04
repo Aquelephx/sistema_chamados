@@ -26,7 +26,6 @@
         
         <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px;">
             
-            <!-- ÁREA DO AVATAR COM BOTÃO DE REMOVER -->
             <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
                 <div class="avatar-preview" id="avatar-preview">
                     <?php if ($usuario->foto && file_exists(dirname(__DIR__, 3) . '/public/assets/avatars/' . $usuario->foto)): ?>
@@ -37,7 +36,6 @@
                 </div>
                 
                 <?php if ($usuario->foto && file_exists(dirname(__DIR__, 3) . '/public/assets/avatars/' . $usuario->foto)): ?>
-                    <!-- Formulário separado para remover a foto sem salvar o resto -->
                     <button type="submit" formaction="<?= \App\Core\Url::to('/meu-perfil/remover-foto') ?>" onclick="return confirm('Deseja realmente remover sua foto de perfil?');" style="background: none; border: none; color: #dc2626; font-size: 0.75rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">Remover foto</button>
                 <?php endif; ?>
             </div>
@@ -97,7 +95,6 @@
 <br>
 <p><a href="<?= \App\Core\Url::to('/trocar-senha') ?>">Deseja alterar sua senha?</a></p>
 
-<!-- MODAL DE CROP (estilo WhatsApp) -->
 <div class="modal-crop" id="modal-crop" style="display: none;">
     <div class="modal-crop-content">
         <div class="modal-crop-header">

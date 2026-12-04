@@ -158,7 +158,7 @@
     <span class="rot">Responsável</span>
     <select name="responsavel_ids[]" multiple data-placeholder="Selecione o(s) técnico(s)">
         <?php 
-            // Pega os IDs atuais para marcar quem já está atribuído
+            
             $idsAtuais = [];
             if (!empty($chamado->responsaveis_ids)) {
                 $idsAtuais = explode(',', $chamado->responsaveis_ids);
@@ -173,7 +173,6 @@
             </div>
         </div>
 
-        <!-- CAMPO DE MOTIVO: aparece só quando status = aguardando -->
         <div class="campo" id="campo-motivo-pausa" style="display: none; margin-top: 14px; padding: 12px; background: var(--roxo-bg); border-radius: 8px; border-left: 4px solid var(--roxo-texto);">
             <span class="rot" style="color: var(--roxo-texto);">Motivo da pausa *</span>
             <input type="text" name="motivo_pausa" id="input-motivo-pausa" placeholder="Ex: Aguardando HD do fornecedor, Aguardando autorização do chefe..." style="width: 100%;" maxlength="250" value="<?= htmlspecialchars($chamado->motivo_pausa ?? '') ?>">
@@ -211,7 +210,6 @@
         <ul class="linha-tempo"><?php foreach ($historicos as $h): ?><li><small><?= date('d/m H:i', strtotime($h->criado_em)) ?></small><span><b><?= htmlspecialchars($h->usuario_nome ?? 'Sistema') ?></b>: <?= htmlspecialchars($h->texto) ?></span></li><?php endforeach; ?></ul>
     <?php endif; ?>
 </section>
-<!-- AVALIAÇÃO DE SATISFAÇÃO -->
 <?php if ($chamado->solicitante_id === $usuario->id && in_array($chamado->status, ['resolvido', 'fechado'])): ?>
     <?php if ($chamado->avaliacao === null): ?>
         <section class="cartao-pg" style="border-top: 4px solid var(--laranja);">
@@ -287,7 +285,6 @@
         </form>
     <?php endif; ?>
 </section>
-<!-- MODAL DO SOLICITANTE -->
 <div id="modal-solicitante" class="modal-overlay" style="display: none;">
     <div class="modal-box">
         <div class="modal-header">

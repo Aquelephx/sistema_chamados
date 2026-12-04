@@ -44,7 +44,7 @@ class Router
             if (preg_match($pattern, $request->uri(), $matches)) {
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
 
-                // 1. Executa os middlewares antes do controller
+                
                 foreach ($route['middlewares'] as $middleware) {
                     if ($middleware === 'auth') {
                         (new AuthMiddleware())->handle();
@@ -53,7 +53,7 @@ class Router
                     }
                 }
 
-                // 2. Executa o controller
+                
                 [$controllerClass, $method] = $route['action'];
                 $controller = new $controllerClass();
                 
@@ -61,10 +61,9 @@ class Router
             }
         }
 
-        // PÁGINA 404 AMIGÁVEL
+        
         http_response_code(404);
         
-        // Verifica se o usuário está logado para escolher o layout correto
         if (Auth::check()) {
             return View::render('errors.404', [], 'layouts.main');
         }

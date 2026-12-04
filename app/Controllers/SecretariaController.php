@@ -14,10 +14,6 @@ use App\Models\Secretaria;
 use App\Repositories\SecretariaRepository;
 use App\Repositories\LocalizacaoRepository;
 
-/**
- * As URLs de secretaria usam o NÚMERO (sequência própria 1,2,3...), nunca o id do banco.
- * Os vínculos internos (chamados, usuários, locais) continuam usando o id.
- */
 class SecretariaController
 {
     public function index(Request $request): string
@@ -58,7 +54,7 @@ class SecretariaController
         Url::redirect('/secretarias'); exit;
     }
 
-    /** Página exclusiva da secretaria: lista e cadastra os locais dela. */
+    
     public function show(Request $request, string $numero): string
     {
         if (!Auth::isAdmin()) { Url::redirect('/chamados'); exit; }
@@ -100,7 +96,7 @@ class SecretariaController
             ], 'layouts.main');
         }
 
-        // A secretaria vem da URL, nunca de um campo do formulário.
+        
         $repo->create(['nome' => $nome, 'secretaria_id' => $secretaria->id, 'ativo' => 1]);
         Session::flash('sucesso', 'Local cadastrado em ' . $secretaria->nome . '.');
         Url::redirect($voltar); exit;
@@ -182,7 +178,7 @@ class SecretariaController
         Url::redirect('/secretarias'); exit;
     }
 
-    /** Busca pelo número da URL; 404 se não for número válido ou não existir. */
+    
     private function resolver(string $numero): Secretaria
     {
         $secretaria = ctype_digit($numero) ? (new SecretariaRepository())->findByNumero((int) $numero) : null;

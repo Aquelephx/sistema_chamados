@@ -31,7 +31,7 @@ class AnexoService
 
         $enviados = 0;
         $erros = [];
-        $limiteBytes = 5 * 1024 * 1024; // 5 MB
+        $limiteBytes = 5 * 1024 * 1024; 
 
         foreach ($files as $file) {
             if ($enviados >= $vagas) {
@@ -46,7 +46,7 @@ class AnexoService
                 continue;
             }
 
-            // TRAVA DE SEGURANÇA: Limite de Tamanho
+            
             if ($file['size'] > $limiteBytes) {
                 $erros[] = "A imagem {$file['name']} excede o limite de 5MB. Tire uma foto com qualidade menor ou compacte a imagem.";
                 continue;
@@ -61,8 +61,7 @@ class AnexoService
                 continue;
             }
 
-            // Um arquivo pequeno pode "descomprimir" numa imagem gigante e estourar a memória.
-            // Por isso conferimos as dimensões ANTES de decodificar.
+            
             $dim = @getimagesize($file['tmp_name']);
             if (!$dim || $dim[0] > 10000 || $dim[1] > 10000 || ($dim[0] * $dim[1]) > 25000000) {
                 $erros[] = "A imagem {$file['name']} tem dimensões grandes demais.";
@@ -75,7 +74,7 @@ class AnexoService
                 continue;
             }
 
-            // Fotos de câmera guardam a rotação no EXIF; sem isto elas ficariam deitadas/de cabeça para baixo.
+            
             $image = $this->corrigirOrientacao($image, $file['tmp_name'], $mime);
 
             $largura = imagesx($image);
@@ -95,7 +94,7 @@ class AnexoService
                 $image = $novaImagem;
             }
 
-            // Fundo branco: PNG/WebP com transparência não vira preto ao converter para JPEG.
+            
             $flat = imagecreatetruecolor(imagesx($image), imagesy($image));
             imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
             imagecopy($flat, $image, 0, 0, 0, 0, imagesx($image), imagesy($image));
@@ -127,7 +126,7 @@ class AnexoService
         return Result::error(implode(' ', $erros));
     }
 
-    /** Aplica a rotação EXIF (só JPEG, e só se a extensão exif existir). */
+    
     private function corrigirOrientacao(\GdImage $image, string $caminho, string $mime): \GdImage
     {
         if ($mime !== 'image/jpeg' || !function_exists('exif_read_data')) {

@@ -26,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function() {
             cropImage.src = ev.target.result;
             modal.style.display = 'flex';
 
-            // Pequeno delay para o navegador processar a imagem antes de iniciar o cropper
             setTimeout(function() {
                 if (cropper) cropper.destroy();
                 cropper = new Cropper(cropImage, {
@@ -64,7 +63,6 @@ document.addEventListener('DOMContentLoaded', function() {
     btnSalvar.addEventListener('click', function() {
         if (!cropper) return;
 
-        // Gera uma imagem quadrada de 400x400 (o backend depois reduz para 200)
         const canvas = cropper.getCroppedCanvas({
             width: 400,
             height: 400,
@@ -78,7 +76,6 @@ document.addEventListener('DOMContentLoaded', function() {
             dt.items.add(file);
             inputFinal.files = dt.files;
 
-            // Atualiza o preview imediatamente
             const url = URL.createObjectURL(blob);
             avatarPreview.innerHTML = '<img src="' + url + '" alt="Nova foto" style="width:100%;height:100%;object-fit:cover;">';
 

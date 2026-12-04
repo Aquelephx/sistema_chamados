@@ -13,7 +13,7 @@ class SecretariaRepository extends AbstractRepository
 
     protected array $fillable = ['numero', 'nome', 'ativo'];
 
-    /** Lista na ordem da numeração própria (1, 2, 3...). */
+    
     public function all(): array
     {
         $rows = $this->db->query("SELECT * FROM {$this->table} ORDER BY numero ASC")->fetchAll();
@@ -28,18 +28,18 @@ class SecretariaRepository extends AbstractRepository
         return $row ? (new Secretaria())->fromArray($row) : null;
     }
 
-    /** Cria já com o próximo número da sequência (MAX + 1), de forma atômica. */
+    
     public function criarComProximoNumero(string $nome): int
     {
         return (int) \App\Core\Database::transaction(function (\PDO $pdo) use ($nome) {
-            // Trava a tabela de leitura da sequência: dois cadastros simultâneos não repetem número.
+            
             $max = (int) $pdo->query("SELECT COALESCE(MAX(numero), 0) FROM {$this->table} FOR UPDATE")->fetchColumn();
             $this->create(['numero' => $max + 1, 'nome' => $nome, 'ativo' => 1]);
             return (int) $pdo->lastInsertId();
         });
     }
 
-    /** Exclui e fecha o "buraco" na numeração (quem vinha depois sobe uma posição). */
+    
     public function excluirERenumerar(int $id): void
     {
         \App\Core\Database::transaction(function (\PDO $pdo) use ($id) {
@@ -48,7 +48,7 @@ class SecretariaRepository extends AbstractRepository
         });
     }
 
-    /** Reatribui 1..N seguindo a ordem atual. Só desce números, então nunca colide com a UNIQUE. */
+    
     private function renumerar(\PDO $pdo): void
     {
         $ids = $pdo->query("SELECT id FROM {$this->table} ORDER BY numero ASC")->fetchAll(\PDO::FETCH_COLUMN);

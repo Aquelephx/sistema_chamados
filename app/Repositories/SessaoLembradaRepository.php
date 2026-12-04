@@ -7,11 +7,6 @@ namespace App\Repositories;
 use App\Core\Database;
 use PDO;
 
-/**
- * Acesso à tabela sessoes_lembradas (login "lembrar de mim").
- * Guarda só o HASH do validador: se alguém vazar o banco, não consegue
- * montar um cookie válido.
- */
 class SessaoLembradaRepository
 {
     private PDO $db;
@@ -55,7 +50,7 @@ class SessaoLembradaRepository
                  ->execute(['id' => $usuarioId]);
     }
 
-    /** Limpa o lixo: registros já vencidos (a data vem do PHP para usar o mesmo fuso do resto do sistema). */
+    
     public function limparExpiradas(string $agora): void
     {
         $this->db->prepare("DELETE FROM sessoes_lembradas WHERE expira_em < :agora")

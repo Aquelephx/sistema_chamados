@@ -9,17 +9,15 @@ document.addEventListener('DOMContentLoaded', function() {
     function atualizarTela() {
         const tipoSelecionado = selectTipo.value;
 
-        // 1. Lógica do Campo "Outros"
         if (tipoSelecionado === 'Outros') {
             divOutro.style.display = 'block';
             inputOutro.required = true;
         } else {
             divOutro.style.display = 'none';
             inputOutro.required = false;
-            inputOutro.value = ''; 
+            inputOutro.value = '';
         }
 
-        // 2. Lógica do Select de Equipamentos
         selectEquipamento.innerHTML = '';
         selectEquipamento.add(new Option('Nenhum / Não se aplica', 'Nenhum'));
 
@@ -38,7 +36,6 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        // Avisa o selects.js para redesenhar o menu bonito
         selectEquipamento.dispatchEvent(new Event('update-options'));
     }
 

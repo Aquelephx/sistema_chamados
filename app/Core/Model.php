@@ -6,13 +6,7 @@ namespace App\Core;
 
 abstract class Model
 {
-    /**
-     * Preenche a entidade a partir de um array (geralmente vindo do banco).
-     * 
-     * @param array $data
-     * @return static
-     * @throws \InvalidArgumentException Se o array tiver colunas desconhecidas.
-     */
+    
     public function fromArray(array $data): static
     {
         foreach ($data as $key => $value) {
@@ -28,11 +22,7 @@ abstract class Model
         return $this;
     }
 
-    /**
-     * Transforma a entidade em um array associativo.
-     * 
-     * @return array
-     */
+    
     public function toArray(): array
     {
         return get_object_vars($this);

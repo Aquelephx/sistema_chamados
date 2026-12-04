@@ -21,11 +21,9 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ========== ESTRUTURA DIVIDIDA ========== */
 .auth-wrapper { display: grid; min-height: 100vh; grid-template-columns: 1fr; }
 @media (min-width: 900px) { .auth-wrapper { grid-template-columns: 1fr 1fr; } }
 
-/* ========== PAINEL ESQUERDO (BRANDING AZUL) ========== */
 .auth-brand {
     background: linear-gradient(135deg, #1d4a8f 0%, #0a2a5c 55%, #123768 100%);
     position: relative;
@@ -43,7 +41,7 @@ body {
     inset: 0;
     background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
     background-size: 24px 24px;
-    animation: dotsMove 30s linear infinite;
+    
     pointer-events: none;
 }
 @keyframes dotsMove { to { background-position: 24px 24px; } }
@@ -80,7 +78,6 @@ body {
 .auth-features .icon-check svg { width: 16px; height: 16px; }
 .auth-brand-footer { position: relative; z-index: 1; font-size: 0.8rem; opacity: 0.6; }
 
-/* ========== PAINEL DIREITO ========== */
 .auth-panel {
     display: flex;
     align-items: center;
@@ -118,7 +115,6 @@ body {
 }
 .auth-heading p { font-size: 0.9rem; color: var(--cinza-500); }
 
-/* ========== CAMPOS ========== */
 .field { position: relative; margin-bottom: 16px; }
 .field-input-wrap { position: relative; display: flex; align-items: center; }
 .field-icon {
@@ -173,7 +169,6 @@ body {
 .pwd-strength-fill { height: 100%; width: 0; transition: all 0.3s ease; border-radius: 2px; }
 .pwd-strength-text { font-size: 0.72rem; color: var(--cinza-500); margin-top: 4px; text-align: right; }
 
-/* ========== ALERTAS ========== */
 .alert {
     display: flex; align-items: flex-start; gap: 10px;
     padding: 12px 14px; border-radius: 10px;
@@ -188,7 +183,6 @@ body {
 .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 .alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
 
-/* ========== BOTÃO ========== */
 .btn-auth {
     width: 100%; min-height: 50px; padding: 12px 20px;
     background: linear-gradient(135deg, #1d4a8f 0%, #2563eb 100%);
@@ -212,20 +206,18 @@ body {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ========== LINKS ========== */
 .auth-links { margin-top: 22px; text-align: center; font-size: 0.88rem; color: var(--cinza-500); }
 .auth-links a { color: var(--azul); font-weight: 600; text-decoration: none; }
 .auth-links a:hover { color: var(--azul-claro); text-decoration: underline; }
 .auth-links .divider { color: var(--cinza-200); margin: 0 10px; }
 
-/* ========== SELECT CUSTOMIZADO (.sel) ========== */
 .sel { position: relative; width: 100%; }
 .sel .sel-nativo { display: none !important; }
 
 .sel-botao {
     width: 100%;
     min-height: 56px;
-    padding: 22px 44px 8px 44px; /* Mesmo padding do input */
+    padding: 22px 44px 8px 44px;
     font-size: 0.95rem;
     font-family: inherit;
     border: 1.5px solid var(--cinza-200);
@@ -236,7 +228,7 @@ body {
     transition: all 0.2s ease;
     cursor: pointer;
     position: relative;
-    display: block; /* Trocado de flex para block para o absolute funcionar perfeito */
+    display: block;
     text-align: left;
 }
 
@@ -331,7 +323,6 @@ body {
     border-left: 4px solid var(--azul);
 }
 
-/* ========== MOBILE ========== */
 @media (max-width: 899px) {
     .auth-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
     .auth-brand { flex: 0 0 auto; padding: 24px 20px; text-align: center; justify-content: center; align-items: center; }
@@ -345,14 +336,8 @@ body {
     .auth-heading p { font-size: 0.85rem; }
 }
 
-/* Impede SVGs de quebrarem a tela */
 .auth-wrapper svg { max-width: 100%; max-height: 100%; }
 
-/* ==========================================
-   ADAPTAÇÃO DO CSS PARA O SELECTS.JS NATIVO
-   ========================================== */
-
-/* Label do lado de fora do select (já que o selects.js não suporta label flutuante) */
 .field-label-externo {
     display: block;
     font-size: 0.85rem;
@@ -362,11 +347,10 @@ body {
     margin-left: 4px;
 }
 
-/* Ajusta o botão gerado pelo selects.js */
 .sel .sel-botao {
     width: 100%;
     min-height: 52px;
-    padding: 14px 44px 14px 44px !important; /* Centralizado verticalmente, com espaço para o ícone */
+    padding: 14px 44px 14px 44px !important;
     font-size: 0.95rem;
     font-family: inherit;
     border: 1.5px solid var(--cinza-200);
@@ -382,7 +366,6 @@ body {
     font-weight: 400;
 }
 
-/* Garante que a setinha fique certa */
 .sel .sel-botao::after {
     content: "";
     position: absolute;
@@ -408,87 +391,14 @@ body {
     box-shadow: 0 0 0 4px rgba(29, 74, 143, 0.1);
 }
 
-/* Garante que o ícone do prédio/local apareça */
 .field .field-icon {
     z-index: 5 !important;
 }
 
-/* Esconde o select real */
 .sel select.sel-nativo {
     display: none !important;
 }
 
-/* Ajuste do Select gerado pelo selects.js */
-.field-label-externo {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--cinza-500);
-    margin-bottom: 6px;
-    margin-left: 4px;
-}
-
-.sel {
-    width: 100%;
-    position: relative;
-}
-
-.sel .sel-botao {
-    width: 100%;
-    min-height: 52px;
-    padding: 14px 44px 14px 44px !important;
-    font-size: 0.95rem;
-    font-family: inherit;
-    border: 1.5px solid var(--cinza-200);
-    border-radius: 10px;
-    background: #f8fafc;
-    color: var(--cinza-800);
-    display: flex;
-    align-items: center;
-    text-align: left;
-    position: relative;
-    cursor: pointer;
-    font-weight: 400;
-}
-
-.sel .sel-botao::after {
-    content: "";
-    position: absolute;
-    right: 18px;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid var(--cinza-400);
-    border-bottom: 2px solid var(--cinza-400);
-    transform: translateY(-50%) rotate(45deg);
-    transition: transform 0.2s;
-    pointer-events: none;
-}
-
-.sel.aberto .sel-botao::after {
-    transform: translateY(-50%) rotate(-135deg);
-}
-
-.sel .sel-botao:focus,
-.sel.aberto .sel-botao {
-    background: #fff;
-    border-color: var(--azul);
-    box-shadow: 0 0 0 4px rgba(29, 74, 143, 0.1);
-}
-
-/* Garante que o ícone do prédio/local apareça por cima */
-.field .field-icon {
-    z-index: 5 !important;
-}
-
-/* Esconde o select nativo quando o selects.js o transformar */
-.sel select.sel-nativo {
-    display: none !important;
-}
-
-/* ==========================================
-   ADAPTAÇÃO DEFINITIVA PARA O SELECTS.JS
-   ========================================== */
 .field-label-externo {
     display: block;
     font-size: 0.85rem;
@@ -550,9 +460,71 @@ body {
     z-index: 5 !important;
 }
 
-/* ==========================================
-   AJUSTE DO COMPONENTE SELECTS.JS
-   ========================================== */
+.sel select.sel-nativo {
+    display: none !important;
+}
+
+.field-label-externo {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cinza-500);
+    margin-bottom: 6px;
+    margin-left: 4px;
+}
+
+.sel {
+    width: 100%;
+    position: relative;
+}
+
+.sel .sel-botao {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 44px 14px 44px !important;
+    font-size: 0.95rem;
+    font-family: inherit;
+    border: 1.5px solid var(--cinza-200);
+    border-radius: 10px;
+    background: #f8fafc;
+    color: var(--cinza-800);
+    display: flex;
+    align-items: center;
+    text-align: left;
+    position: relative;
+    cursor: pointer;
+    font-weight: 400;
+}
+
+.sel .sel-botao::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--cinza-400);
+    border-bottom: 2px solid var(--cinza-400);
+    transform: translateY(-50%) rotate(45deg);
+    transition: transform 0.2s;
+    pointer-events: none;
+}
+
+.sel.aberto .sel-botao::after {
+    transform: translateY(-50%) rotate(-135deg);
+}
+
+.sel .sel-botao:focus,
+.sel.aberto .sel-botao {
+    background: #fff;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 4px rgba(29, 74, 143, 0.1);
+}
+
+.field .field-icon {
+    z-index: 5 !important;
+}
+
 .field-label-externo {
     display: block;
     font-size: 0.85rem;
@@ -614,9 +586,6 @@ body {
     display: none !important;
 }
 
-/* ==========================================
-   ESTILO DO SELECTS.JS (CASANDO COM OS INPUTS)
-   ========================================== */
 .sel {
     width: 100%;
     position: relative;
@@ -656,7 +625,7 @@ body {
     transform: translateY(-50%) rotate(-135deg);
 }
 
-.sel .sel-botao:focus, 
+.sel .sel-botao:focus,
 .sel.aberto .sel-botao {
     background: #fff;
     border-color: var(--azul);
@@ -671,10 +640,6 @@ body {
     display: none !important;
 }
 
-
-/* =========================================
-   BOTÃO DE TEMA (telas de login/cadastro)
-   ========================================= */
 .btn-tema-auth {
     position: fixed; top: 14px; right: 14px; z-index: 50;
     width: 42px; height: 42px; padding: 0; border-radius: 50%;
@@ -686,22 +651,17 @@ body {
 }
 .btn-tema-auth:hover { transform: scale(1.08); }
 
-/* =========================================
-   MODO ESCURO (login, cadastro, esqueci a senha)
-   A classe dark-mode é colocada no <html> pelo script do <head>.
-   O painel azul da esquerda já é escuro, então fica como está.
-   ========================================= */
 html.dark-mode { color-scheme: dark; }
 
-html.dark-mode body { background: #0b1220; color: #e2e8f0; }
+html.dark-mode body { background: #0a101f; color: #e2e8f0; }
 
 html.dark-mode .btn-tema-auth {
-    background: rgba(30, 41, 59, .95); color: #f8fafc;
-    border-color: #334155;
+    background: rgba(24, 35, 64, .95); color: #f8fafc;
+    border-color: #34476f;
 }
 
 html.dark-mode .auth-panel {
-    background-color: #0b1220;
+    background-color: #0a101f;
     background-image:
         radial-gradient(circle at 20% 0%, rgba(37, 99, 235, .12) 0%, transparent 50%),
         radial-gradient(circle at 80% 100%, rgba(37, 99, 235, .08) 0%, transparent 50%),
@@ -709,8 +669,8 @@ html.dark-mode .auth-panel {
     background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 html.dark-mode .auth-panel-inner {
-    background: #1e293b;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 20px 40px -12px rgba(0, 0, 0, .6);
+    background: #121b30;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 24px 48px -14px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 html.dark-mode .auth-heading h2 { color: #f8fafc; }
 html.dark-mode .auth-heading p,
@@ -721,16 +681,15 @@ html.dark-mode .auth-links a { color: #60a5fa; }
 html.dark-mode .auth-links a:hover { color: #93c5fd; }
 html.dark-mode .auth-links .divider { color: #475569; }
 
-/* campos */
 html.dark-mode .field input,
 html.dark-mode .sel .sel-botao,
 html.dark-mode .sel-botao {
-    background: #0f172a; color: #e2e8f0; border-color: #334155;
+    background: #0d1527; color: #e8edf6; border-color: #243252;
 }
 html.dark-mode .field input:focus,
 html.dark-mode .sel .sel-botao:focus,
 html.dark-mode .sel.aberto .sel-botao {
-    background: #0f172a; border-color: #60a5fa;
+    background: #0f192f; border-color: #5a9bf6;
     box-shadow: 0 0 0 4px rgba(96, 165, 250, .18);
 }
 html.dark-mode .field-icon,
@@ -749,29 +708,24 @@ html.dark-mode .sel-botao::after,
 html.dark-mode .sel .sel-botao::after { border-color: #64748b; }
 html.dark-mode input:-webkit-autofill,
 html.dark-mode input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 100px #0f172a inset;
+    -webkit-box-shadow: 0 0 0 100px #0d1527 inset;
     -webkit-text-fill-color: #e2e8f0;
     caret-color: #e2e8f0;
 }
 
-/* lista do select customizado */
 html.dark-mode .sel-lista {
-    background: #1e293b; border-color: #334155;
+    background: #182340; border-color: #34476f;
     box-shadow: 0 10px 25px rgba(0, 0, 0, .55);
 }
 html.dark-mode .sel-lista li { color: #e2e8f0; }
-html.dark-mode .sel-lista li:hover { background: #2a3b55; }
+html.dark-mode .sel-lista li:hover { background: #20305a; }
 html.dark-mode .sel-lista li[aria-selected="true"] {
     background: rgba(59, 130, 246, .18); color: #93c5fd; border-left-color: #60a5fa;
 }
 
-/* alertas */
 html.dark-mode .alert-error   { background: rgba(239, 68, 68, .14); color: #fca5a5; border-color: rgba(239, 68, 68, .4); }
 html.dark-mode .alert-success { background: rgba(34, 197, 94, .12); color: #86efac; border-color: rgba(34, 197, 94, .35); }
 
-/* =========================================
-   "Manter conectado" (tela de login)
-   ========================================= */
 .lembrar {
     display: flex; align-items: flex-start; gap: 10px;
     margin: 4px 0 6px; cursor: pointer; user-select: none;
@@ -795,4 +749,15 @@ input[type="password"]::-webkit-contacts-auto-fill-button {
     visibility: hidden;
     display: none !important;
     pointer-events: none;
+}
+html.dark-mode .auth-esquerda::before,
+html.dark-mode .auth-esquerda::after,
+html.dark-mode [class*="auth-"]::before {
+    animation: none !important;
+}
+
+@media (max-width: 900px), (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+    }
 }

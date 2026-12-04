@@ -54,7 +54,7 @@
     garantirContexto();
     if (ctx.state === 'suspended') ctx.resume().then(atualizarBotao).catch(() => {});
   }
-  
+
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
     document.addEventListener(ev, retomar, { passive: true })
   );
@@ -65,18 +65,18 @@
     if (ctx.state !== 'running') return;
 
     const agora = Date.now();
-    if (agora - ultimoBipeTime < COOLDOWN_BIPE) return; 
+    if (agora - ultimoBipeTime < COOLDOWN_BIPE) return;
     ultimoBipeTime = agora;
 
     const t = ctx.currentTime;
     const notas = [523.25, 659.25, 783.99, 1046.50];
-    
+
     notas.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine'; 
+      osc.type = 'sine';
       osc.frequency.value = freq;
-      const inicio = t + (i * 0.08); 
+      const inicio = t + (i * 0.08);
       gain.gain.setValueAtTime(0, inicio);
       gain.gain.linearRampToValueAtTime(0.4, inicio + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, inicio + 0.5);
@@ -100,7 +100,7 @@
       font-family: 'Segoe UI', sans-serif; max-width: 300px;
       transform: translateX(120%); transition: transform 0.4s ease;
     `;
-    
+
     toast.innerHTML = `
       <h4 style="margin: 0 0 5px; color: var(--azul-texto, #1d4a8f);">Novo Chamado!</h4>
       <p style="margin: 0; font-size: 13px; color: var(--texto-suave, #444);">
@@ -138,7 +138,7 @@
         await ctx.resume();
         atualizarBotao();
         ultimoBipeTime = 0;
-        bipe(); 
+        bipe();
       } else {
         querSom = false;
         try { localStorage.setItem(CHAVE, '0'); } catch (e) {}
@@ -154,7 +154,6 @@
     consultando = true;
 
     try {
-      // USA A VARIÁVEL GLOBAL
       const resposta = await fetch(window.APP_BASE_URL + '/api/chamados/status', {
         cache: 'no-store',
         credentials: 'same-origin'
@@ -177,7 +176,7 @@
       if (ultimoVisto !== null) {
         const chegouNovo = ultimoId > ultimoVisto;
         const voltouAberto = [...abertosAgora].some(id => !abertosVistos.has(id));
-        
+
         if (chegouNovo || voltouAberto) {
           const qtdNovos = Math.max(1, ultimoId - ultimoVisto);
           bipe();

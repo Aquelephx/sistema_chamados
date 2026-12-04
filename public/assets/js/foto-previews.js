@@ -1,18 +1,3 @@
-/**
- * Fotos do chamado (câmera + galeria).
- *
- * Como funciona:
- *  - Os <input> de câmera/galeria NÃO são enviados ao servidor (não têm "name").
- *  - Cada foto escolhida é redimensionada/comprimida no navegador (JPEG, lado máx. 1600px),
- *    já respeitando a orientação EXIF (foto tirada em pé não sai deitada),
- *    e guardada numa lista. Fotos de câmera de celular (5–12 MB) deixam de estourar o
- *    limite do servidor.
- *  - A lista inteira é copiada para um <input type="file" name="fotos[]"> de saída (saidaId),
- *    que é o único que vai no POST. Assim dá para tirar várias fotos seguidas
- *    (antes cada nova foto da câmera substituía a anterior).
- *
- * config: { inputSelector, saidaId, containerId, contadorId, maxFotos }
- */
 function initFotoPreviews(config) {
     var maxFotos = config.maxFotos || 5;
     var LADO_MAX = 1600;
@@ -45,8 +30,6 @@ function initFotoPreviews(config) {
         return base + '-' + Date.now() + Math.floor(Math.random() * 1000) + '.jpg';
     }
 
-    // Reduz e converte para JPEG. Se o navegador não conseguir decodificar, devolve o original
-    // (o servidor valida de qualquer jeito).
     async function comprimir(file) {
         try {
             var origem;
@@ -153,13 +136,11 @@ function initFotoPreviews(config) {
     inputs.forEach(function (inp) {
         inp.addEventListener('change', function () {
             var escolhidos = Array.prototype.slice.call(inp.files || []);
-            // Zera o input: permite tirar/escolher a MESMA foto de novo e a próxima da câmera.
             inp.value = '';
             adicionar(escolhidos);
         });
     });
 
-    // Não deixa o formulário seguir com foto ainda sendo processada (iria sem ela).
     if (saida.form) {
         saida.form.addEventListener('submit', function (e) {
             if (pendentes > 0) {

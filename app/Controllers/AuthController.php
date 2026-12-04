@@ -40,7 +40,7 @@ class AuthController
         $resultado = $authService->login($request->input('email', ''), $request->input('senha', ''), $ip);
 
         if (!$resultado->success) {
-            // CORREÇÃO: Devolve o e-mail para a view para não apagar o que o usuário digitou
+            
             return View::render('auth.login', [
                 'erro' => $resultado->error,
                 'email' => $request->input('email', '') 
@@ -49,7 +49,7 @@ class AuthController
 
         Session::login($resultado->data->id);
 
-        // Cookie antigo deste navegador (se houver) sai de cena; só cria outro se marcou a caixa.
+        
         $lembrar = new LembrarService();
         $lembrar->esquecer();
         if ($request->input('lembrar') === '1') {
@@ -61,7 +61,7 @@ class AuthController
         exit;
     }
 
-    /** Tela de espera: conta pendente entra, mas não acessa o resto até um admin aprovar. */
+    
     public function aguardandoAprovacao(Request $request): string
     {
         if (Auth::user()->estaAprovado()) {
@@ -111,7 +111,7 @@ class AuthController
     if (!$resultado->success) {
         $secRepo = new SecretariaRepository();
         $locRepo = new LocalizacaoRepository();
-        // CORREÇÃO: Devolve os dados digitados para a view
+        
         return View::render('auth.cadastro', [
             'erro' => $resultado->error,
             'secretarias' => $secRepo->all(),
@@ -126,7 +126,6 @@ class AuthController
 
     return View::render('auth.login', ['sucesso' => $resultado->data], 'layouts.auth');
 }
-        
 
     public function showEsqueci(Request $request): string
     {
@@ -155,7 +154,7 @@ class AuthController
 
     public function logout(): void
     {
-        (new LembrarService())->esquecer(); // senão o cookie faria o login voltar sozinho
+        (new LembrarService())->esquecer(); 
         Session::logout();
         Url::redirect('/login');
     }

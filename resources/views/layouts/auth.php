@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
-        // Aplica o tema ANTES da página ser desenhada (evita piscar branco no modo escuro).
-        // Sem escolha salva, segue o tema do sistema do usuário.
         (function () {
             try {
                 var t = localStorage.getItem('tema');
@@ -21,7 +19,6 @@
 <body>
     <button type="button" class="btn-tema-auth" id="btn-tema" title="Alternar tema" aria-label="Alternar tema">🌙</button>
     <div class="auth-wrapper">
-        <!-- PAINEL ESQUERDO (Branding azul) -->
         <aside class="auth-brand">
             <div class="auth-brand-content">
                 <h1>SISATI</h1>
@@ -44,7 +41,6 @@
             <div class="auth-brand-footer">© <?= date('Y') ?> SISATI • CGTI/SEAD. Todos os direitos reservados.</div>
         </aside>
 
-        <!-- PAINEL DIREITO (Fundo azul-acinzentado + cartão branco) -->
         <main class="auth-panel">
             <div class="auth-panel-inner">
                 <?= $content ?>

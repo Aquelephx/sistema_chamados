@@ -17,9 +17,7 @@ class ComentarioRepository extends AbstractRepository
         'texto'
     ];
 
-    /**
-     * Busca os comentários de um chamado, trazendo o nome de quem comentou.
-     */
+    
     public function findByChamadoId(int $chamadoId): array
     {
         $sql = "SELECT c.*, u.nome AS usuario_nome

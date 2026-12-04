@@ -64,10 +64,7 @@ class ChamadoController
         ], 'layouts.main');
     }
 
-    /**
-     * Quem pode ver/comentar/anexar num chamado: o dono dele e a equipe de TI.
-     * (Antes só o perfil "solicitante" era barrado; o "painel" da TV passava por engano.)
-     */
+    
     private function podeAcessar(object $chamado, object $usuario): bool
     {
         return $chamado->solicitante_id === $usuario->id
@@ -102,8 +99,7 @@ class ChamadoController
     $relatorioRepo = new RelatorioRepository();
     $relatorio = $relatorioRepo->findByChamadoId($chamadoId);
 
-    // SEGURANÇA: o solicitante só recebe a mensagem pública. Nota interna, técnico, tempo e
-    // equipamento nem chegam à view (não dependem só do "if" do HTML).
+    
     if ($relatorio && !in_array($usuario->perfil, ['tecnico', 'admin'], true)) {
         $publico = new \App\Models\Relatorio();
         $publico->solucao_publica = $chamado->status === 'fechado' ? $relatorio->solucao_publica : null;
@@ -113,14 +109,13 @@ class ChamadoController
     $userRepo = new UsuarioRepository();
     $tecnicos = array_filter($userRepo->all(), fn($u) => in_array($u->perfil, ['tecnico', 'admin']));
 
-    // --- CÓDIGO ADICIONADO PARA O MODAL DO SOLICITANTE ---
+    
     $solicitante = $userRepo->find($chamado->solicitante_id);
     $secRepo = new SecretariaRepository();
     $locRepo = new LocalizacaoRepository();
     
     $solicitanteSec = $solicitante && $solicitante->secretaria_id ? $secRepo->find($solicitante->secretaria_id) : null;
     $solicitanteLoc = $solicitante && $solicitante->localizacao_id ? $locRepo->find($solicitante->localizacao_id) : null;
-    // ------------------------------------------------------
 
     $voltarParam = $request->query('voltar', 'chamados');
     $origem = in_array($voltarParam, ['relatorios', 'chamados']) ? $voltarParam : 'chamados';
@@ -129,9 +124,9 @@ class ChamadoController
         'usuario' => $usuario, 'chamado' => $chamado, 'comentarios' => $comentarios,
         'historicos' => $historicos, 'anexos' => $anexos, 'relatorio' => $relatorio,
         'tecnicos' => $tecnicos, 'origem' => $origem,
-        'solicitante' => $solicitante,           // <-- ADICIONADO
-        'solicitanteSec' => $solicitanteSec,     // <-- ADICIONADO
-        'solicitanteLoc' => $solicitanteLoc      // <-- ADICIONADO
+        'solicitante' => $solicitante,           
+        'solicitanteSec' => $solicitanteSec,     
+        'solicitanteLoc' => $solicitanteLoc      
     ], 'layouts.main');
 }
 
@@ -148,12 +143,12 @@ class ChamadoController
         $chamado = $repo->find($chamadoId);
         if ($chamado === null) { Url::redirect('/chamados'); exit; }
 
-        // Apenas o próprio solicitante pode avaliar
+        
         if ($chamado->solicitante_id !== $usuario->id) { 
             Url::redirect('/chamados/' . $chamadoId); exit; 
         }
 
-        // Só pode avaliar se estiver fechado/resolvido e se ainda não avaliou
+        
         if (!in_array($chamado->status, ['resolvido', 'fechado']) || $chamado->avaliacao !== null) {
             Url::redirect('/chamados/' . $chamadoId); exit;
         }
@@ -230,14 +225,13 @@ class ChamadoController
         $novaPrioridade = $request->input('prioridade');
         if (!in_array($novaPrioridade, ['baixa', 'media', 'alta', 'urgente'])) { $novaPrioridade = $chamado->prioridade; }
         
-        // Categoria: só aceita as da lista oficial (ou mantém a atual).
         $listas = require dirname(__DIR__, 2) . '/config/listas.php';
         $novaCategoria = $request->input('categoria', $chamado->categoria);
         if (!is_string($novaCategoria) || ($novaCategoria !== $chamado->categoria && !isset($listas['tipos_chamado'][$novaCategoria]))) {
             $novaCategoria = $chamado->categoria;
         }
 
-        // Responsáveis: só técnicos/admins ativos. Ids inventados no formulário são descartados.
+        
         $enviados = $request->input('responsavel_ids', []);
         $enviados = is_array($enviados) ? array_map('intval', $enviados) : [];
         $idsValidos = [];
@@ -246,7 +240,7 @@ class ChamadoController
         }
         $novoResponsavelIds = array_values(array_unique(array_intersect($enviados, $idsValidos)));
         if (!empty($enviados) && empty($novoResponsavelIds)) {
-            // Enviou só ids inválidos: não mexe nos responsáveis atuais.
+            
             $novoResponsavelIds = $chamado->responsaveis_ids ? array_map('intval', explode(',', $chamado->responsaveis_ids)) : [];
         }
         $motivoPausa = trim((string) $request->input('motivo_pausa', ''));
@@ -378,7 +372,6 @@ class ChamadoController
         $chamado = $repo->find($chamadoId);
         if ($chamado === null) { Url::redirect('/chamados'); exit; }
         
-        // Validação no servidor (o "required" do HTML pode ser contornado).
         $listas = require dirname(__DIR__, 2) . '/config/listas.php';
         $tipo = $request->input('tipo', '');
         $tipoOutro = mb_substr(trim((string) $request->input('tipo_outro', '')), 0, 30);
@@ -390,7 +383,7 @@ class ChamadoController
             Session::flash('erro', 'Informe o tipo do problema.');
             Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
         }
-        // Os dois textos são obrigatórios e separados: um é do solicitante, o outro é só da TI.
+        
         if ($solucao_publica === '') {
             Session::flash('erro', 'Escreva a mensagem pública de encerramento (é o que o solicitante vai ler).');
             Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
@@ -527,7 +520,7 @@ class ChamadoController
         $secretarias = $secRepo->all();
         
         $localizacaoRepo = new LocalizacaoRepository();
-        $locais = $localizacaoRepo->findAtivas(); // Pega todos os locais ativos
+        $locais = $localizacaoRepo->findAtivas(); 
 
         return View::render('chamados.novo', [
             'locais' => $locais,
@@ -544,7 +537,6 @@ class ChamadoController
 
         $localizacaoId = $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null;
         
-        // Pega a secretaria do formulário. Se não vier, usa a do usuário logado.
         $secretariaId = $request->input('secretaria_id') ? (int)$request->input('secretaria_id') : Auth::user()->secretaria_id;
 
         $service = new ChamadoService();
@@ -572,7 +564,7 @@ class ChamadoController
             $anexoService = new AnexoService();
             $uploads = $anexoService->processarUploads($files, $chamadoId, Auth::id());
             if (!$uploads->success) {
-                // O chamado já foi aberto; só avisa que as fotos não entraram (antes falhava em silêncio).
+                
                 Session::flash('erro', 'Chamado aberto, mas as fotos não foram anexadas: ' . $uploads->error);
             }
         }

@@ -17,7 +17,7 @@ class AnexoRepository extends AbstractRepository
 
     public function findByChamadoId(int $chamadoId): array
     {
-        // Não buscamos a coluna "conteudo" na listagem para não pesar o banco (só buscamos na hora de exibir a foto)
+        
         $sql = "SELECT a.id, a.chamado_id, a.usuario_id, a.nome_original, a.mime, a.tamanho, a.criado_em, u.nome AS usuario_nome
                 FROM {$this->table} a
                 JOIN usuarios u ON a.usuario_id = u.id

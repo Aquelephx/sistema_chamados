@@ -20,7 +20,7 @@ class LocalizacaoController
         if (!Auth::isAdmin()) { Url::redirect('/chamados'); exit; }
 
         $repo = new LocalizacaoRepository();
-        $localizacoes = $repo->getAllWithSecretarias(); // <-- Usando o método com JOIN
+        $localizacoes = $repo->getAllWithSecretarias(); 
 
         return View::render('localizacoes.index', [
             'localizacoes' => $localizacoes

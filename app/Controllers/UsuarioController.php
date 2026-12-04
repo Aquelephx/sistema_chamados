@@ -40,7 +40,7 @@ class UsuarioController
         $offset = ($pagina - 1) * $porPagina;
         $usuarios = $repo->getAllPaginated($porPagina, $offset, $busca, $situacao);
 
-        // FIX: conta pendentes no banco inteiro, não só na página atual
+        
         $pendentes = (int) Database::connection()
             ->query("SELECT COUNT(*) FROM usuarios WHERE ativo = 1 AND status_aprovacao = 'aprovado' AND pediu_senha_em IS NOT NULL")
             ->fetchColumn();
@@ -80,7 +80,7 @@ class UsuarioController
         $secretariaId  = $request->input('secretaria_id')  ? (int)$request->input('secretaria_id')  : null;
         $localizacaoId = $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null;
 
-        // FIX: valida FKs contra o banco
+        
         if ($secretariaId !== null && (new SecretariaRepository())->find($secretariaId) === null) {
             Session::flash('erro', 'Secretaria inválida.');
             Url::redirect('/usuarios'); exit;
@@ -174,7 +174,6 @@ class UsuarioController
 {
     $usuario = Auth::user();
     
-    // Busca os nomes reais da secretaria e do local
     $secRepo = new SecretariaRepository();
     $locRepo = new LocalizacaoRepository();
     
@@ -197,7 +196,7 @@ class UsuarioController
 
         $nome = trim((string) $request->input('nome', ''));
         $email = strtolower(trim((string) $request->input('email', '')));
-        $bio = mb_substr(trim((string) $request->input('bio', '')), 0, 500); // coluna bio = 500
+        $bio = mb_substr(trim((string) $request->input('bio', '')), 0, 500); 
         $usuario = Auth::user();
 
         if (empty($nome) || empty($email)) {
@@ -228,7 +227,7 @@ class UsuarioController
             $mime = $finfo->file($file['tmp_name']);
             
             if (in_array($mime, ['image/jpeg', 'image/png', 'image/webp'])) {
-                // Limites antes de decodificar: tamanho do arquivo e dimensões (evita estourar a memória).
+                
                 $dim = @getimagesize($file['tmp_name']);
                 if ($file['size'] > 5 * 1024 * 1024 || !$dim || $dim[0] > 10000 || $dim[1] > 10000 || ($dim[0] * $dim[1]) > 25000000) {
                     Session::flash('erro', 'Imagem grande demais. Use uma foto de até 5MB.');
@@ -239,7 +238,7 @@ class UsuarioController
                     $largura = imagesx($image);
                     $altura = imagesy($image);
                     $tamanho = min($largura, $altura);
-                    // (int): o PHP 8.1+ reclama (Deprecated) de decimal onde se espera inteiro
+                    
                     $x = (int) (($largura - $tamanho) / 2);
                     $y = (int) (($altura - $tamanho) / 2);
                     

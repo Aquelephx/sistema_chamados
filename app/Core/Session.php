@@ -14,7 +14,7 @@ class Session
                     'lifetime' => 0,
                     'path' => '/',
                     'domain' => '',
-                    'secure' => false, // Mude para true quando tiver HTTPS
+                    'secure' => false, 
                     'httponly' => true,
                     'samesite' => 'Lax'
                 ]);
@@ -30,7 +30,7 @@ class Session
             session_regenerate_id(true);
         }
         $_SESSION['usuario_id'] = $usuarioId;
-        $_SESSION['ultima_atividade'] = time(); // Registra a hora do login
+        $_SESSION['ultima_atividade'] = time(); 
     }
 
     public static function usuarioId(): ?int
@@ -51,8 +51,8 @@ class Session
         session_destroy();
     }
 
-    // TRAVA DE SEGURANÇA: Inatividade
-    public static function verificarInatividade(int $timeoutSegundos = 1800): void // 1800s = 30 minutos
+    
+    public static function verificarInatividade(int $timeoutSegundos = 1800): void 
     {
         self::iniciar();
         if (isset($_SESSION['usuario_id'])) {
@@ -62,7 +62,7 @@ class Session
                 Url::redirect('/login');
                 exit;
             }
-            $_SESSION['ultima_atividade'] = time(); // Atualiza o relógio a cada clique
+            $_SESSION['ultima_atividade'] = time(); 
         }
     }
 

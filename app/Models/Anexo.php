@@ -17,6 +17,6 @@ class Anexo extends Model
     public string $conteudo = '';
     public ?string $criado_em = null;
 
-    // Virtuais
+    
     public ?string $usuario_nome = null;
 }
