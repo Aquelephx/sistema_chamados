@@ -182,6 +182,21 @@ CREATE TABLE IF NOT EXISTS equipamentos (
     UNIQUE KEY uq_equipamentos_nome (nome)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS redefinicoes_senha (
+    id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    usuario_id INT UNSIGNED NOT NULL,
+    token_hash CHAR(64)     NOT NULL,
+    expira_em  DATETIME     NOT NULL,
+    usado_em   DATETIME     DEFAULT NULL,
+    ip         VARCHAR(45)  DEFAULT NULL,
+    criado_em  DATETIME     NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_redefinicoes_token (token_hash),
+    KEY idx_redefinicoes_usuario (usuario_id, criado_em),
+    CONSTRAINT fk_redefinicoes_usuario FOREIGN KEY (usuario_id)
+        REFERENCES usuarios (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS sessoes_lembradas (
     id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
     usuario_id     INT UNSIGNED NOT NULL,

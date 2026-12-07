@@ -18,6 +18,8 @@ $router->get('/cadastro', [AuthController::class, 'showCadastro']);
 $router->post('/cadastro', [AuthController::class, 'cadastrar']);
 $router->get('/esqueci', [AuthController::class, 'showEsqueci']);
 $router->post('/esqueci', [AuthController::class, 'esqueci']);
+$router->get('/redefinir-senha', [AuthController::class, 'showRedefinir']);
+$router->post('/redefinir-senha', [AuthController::class, 'redefinir']);
 $router->get('/aguardando-aprovacao', [AuthController::class, 'aguardandoAprovacao'], ['auth.pendente']);
 $router->get('/logout', [AuthController::class, 'logout']);
 

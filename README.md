@@ -97,8 +97,10 @@ O solicitante **nunca** recebe a nota interna: o servidor nem envia esse texto p
 ### 3.6 Senha
 
 - O ícone de olho no login e no cadastro mostra/oculta a senha.
-- **Esqueci a senha:** a pessoa registra o pedido e o administrador gera uma **senha temporária** em *Usuários*. No próximo login ela é obrigada a trocar.
-- **Aviso por e-mail:** quando alguém pede acesso (cadastro) ou senha temporária, a equipe recebe um e-mail com os dados da pessoa e um botão que abre a tela de Usuários. Veja a seção 6.
+- **Esqueci a senha:** a pessoa informa o e-mail e recebe **no próprio e-mail** um link para criar uma nova senha. O link vale por **30 minutos** e só funciona **uma vez**. Enquanto ele não for usado, a senha antiga continua valendo.
+- A tela sempre mostra a mesma resposta, exista o e-mail ou não (assim ninguém descobre quem tem conta). Cada usuário pode pedir no máximo 3 links por hora.
+- A equipe recebe um e-mail só como **registro** do pedido (quem pediu e se o link foi enviado). Esse aviso não traz o link nem a senha.
+- Se o e-mail do sistema não estiver configurado (seção 6), o link não chega. Nesse caso o administrador ainda pode gerar uma **senha temporária** em *Usuários*; a pessoa será obrigada a trocá-la no próximo login.
 - O login tem limite de tentativas (5 erros bloqueiam por 15 minutos).
 
 ---
@@ -159,7 +161,7 @@ O `composer setup` pergunta os dados do banco (o usuário precisa poder criar ba
 | `MAIL_ENCRYPTION` | `tls` (porta 587), `ssl` (porta 465) ou `none` (porta 25) |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | Login do e-mail que envia (Gmail e Outlook pedem *senha de app*) |
 | `MAIL_FROM`, `MAIL_FROM_NAME` | Endereço e nome que aparecem como remetente |
-| `MAIL_NOTIFY` | Quem recebe os avisos, separados por vírgula. Vazio = todos os administradores ativos |
+| `MAIL_NOTIFY` | Quem recebe os avisos da equipe, separados por vírgula. Vazio = todos os administradores ativos |
 
 Para testar sem abrir o sistema, rode no terminal `php bin/testar-email.php` (ou `php bin/testar-email.php seu@email.com`). Ele mostra se o envio funcionou ou o motivo da falha.
 
@@ -241,7 +243,7 @@ php tests/manual/auth_test.php
 | Mensagem pública não aparece para o solicitante | Confira se a coluna `solucao_publica` existe em `relatorios` e se o chamado está **fechado**. |
 | Câmera não abre no celular | Use o botão **Câmera** na tela de novo chamado. Em alguns navegadores, a câmera só funciona em `https://`. |
 | Cadastro novo não consegue usar o sistema | É o esperado: precisa de aprovação do administrador em *Usuários*. |
-| Esqueci a senha do administrador | Gere um novo hash (seção 5.3, passo 2) e atualize o campo `senha_hash` do usuário no banco. |
+| Esqueci a senha do administrador | Se o e-mail do sistema estiver configurado, use *Esqueci a senha* na tela de login. Senão, gere um novo hash (seção 5.3, passo 2) e atualize o campo `senha_hash` do usuário no banco. |
 | Página sem estilo ou rota 404 numa subpasta | Defina `APP_BASE_PATH` (ex.: `/chamados`) no `.env`. |
 
 ---

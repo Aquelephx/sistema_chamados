@@ -1,6 +1,6 @@
 <div class="auth-heading">
     <h2>Recuperar senha</h2>
-    <p>Enviaremos uma solicitação ao administrador.</p>
+    <p>Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>
 </div>
 
 <?php if (!empty($msg)): ?>
@@ -30,7 +30,7 @@
         </div>
 
         <button type="submit" class="btn-auth" id="btn-esqueci">
-            <span class="btn-text">Solicitar nova senha</span>
+            <span class="btn-text">Enviar link</span>
         </button>
     </form>
 <?php endif; ?>

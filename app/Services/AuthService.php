@@ -7,12 +7,18 @@ namespace App\Services;
 use App\Core\Result;
 use App\Core\SenhaPolitica;
 use App\Repositories\LocalizacaoRepository;
+use App\Models\Usuario;
+use App\Repositories\RedefinicaoSenhaRepository;
 use App\Repositories\SecretariaRepository;
+use App\Repositories\SessaoLembradaRepository;
 use App\Repositories\UsuarioRepository;
 use App\Repositories\TentativaLoginRepository;
 
 class AuthService
 {
+    private const VALIDADE_LINK_MINUTOS = 30;
+    private const MAX_LINKS_POR_HORA = 3;
+
     private TentativaLoginRepository $tentativas;
 
     public function __construct(
@@ -118,17 +124,75 @@ class AuthService
         $this->tentativas->registrar('__esqueci__', $ip);
 
         $email = strtolower(trim($email));
-        if ($email !== '') {
-            $usuario = $this->usuarios->findByEmail($email);
-            if ($usuario && $usuario->perfil !== 'painel' && $usuario->podeAcessar()) {
-                $this->usuarios->update($usuario->id, ['pediu_senha_em' => date('Y-m-d H:i:s')]);
+        $usuario = $email !== '' ? $this->usuarios->findByEmail($email) : null;
 
-                $nomeSecretaria = $usuario->secretaria_id !== null ? (new SecretariaRepository())->find($usuario->secretaria_id)?->nome : null;
-                (new NotificacaoService())->pedidoNovaSenha($usuario->nome, $usuario->email, $nomeSecretaria, $ip);
-            }
+        if ($usuario && $usuario->perfil !== 'painel' && $usuario->podeAcessar()) {
+            $this->usuarios->update($usuario->id, ['pediu_senha_em' => date('Y-m-d H:i:s')]);
+            $this->enviarLinkDeRedefinicao($usuario, $ip);
         }
 
-        return Result::ok('Pedido registrado. Procure o administrador do sistema para receber uma senha temporária.');
+        return Result::ok('Se o e-mail estiver cadastrado, enviamos um link para criar uma nova senha. Ele vale por ' . self::VALIDADE_LINK_MINUTOS . ' minutos. Confira também a caixa de spam.');
+    }
+
+    public function tokenValido(string $token): bool
+    {
+        return $this->tokenBemFormado($token) && (new RedefinicaoSenhaRepository())->buscarValido(hash('sha256', $token)) !== null;
+    }
+
+    public function redefinirSenha(string $token, string $senha, string $confirmacao): Result
+    {
+        $repo = new RedefinicaoSenhaRepository();
+        $registro = $this->tokenBemFormado($token) ? $repo->buscarValido(hash('sha256', $token)) : null;
+        if ($registro === null) {
+            return Result::error('Este link é inválido ou expirou. Peça um novo.');
+        }
+
+        if ($senha !== $confirmacao) {
+            return Result::error('As senhas não coincidem.');
+        }
+        if ($erro = SenhaPolitica::validar($senha)) {
+            return Result::error($erro);
+        }
+
+        $usuarioId = (int) $registro['usuario_id'];
+        $pdo = \App\Core\Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare("UPDATE usuarios SET senha_hash = ?, trocar_senha = 0, pediu_senha_em = NULL WHERE id = ?")
+                ->execute([password_hash($senha, PASSWORD_DEFAULT), $usuarioId]);
+            $repo->invalidarDoUsuario($usuarioId);
+            (new SessaoLembradaRepository())->deletarPorUsuario($usuarioId);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+
+        return Result::ok('Senha alterada com sucesso. Entre com a nova senha.');
+    }
+
+    private function enviarLinkDeRedefinicao(Usuario $usuario, string $ip): void
+    {
+        $repo = new RedefinicaoSenhaRepository();
+        $limite = $repo->contarDesde($usuario->id, date('Y-m-d H:i:s', time() - 3600));
+        if ($limite >= self::MAX_LINKS_POR_HORA) {
+            return;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $repo->invalidarDoUsuario($usuario->id);
+        $repo->criar($usuario->id, hash('sha256', $token), date('Y-m-d H:i:s', time() + self::VALIDADE_LINK_MINUTOS * 60), $ip);
+
+        $notificacao = new NotificacaoService();
+        $enviado = $notificacao->linkRedefinicao($usuario->nome, $usuario->email, $token, self::VALIDADE_LINK_MINUTOS);
+
+        $nomeSecretaria = $usuario->secretaria_id !== null ? (new SecretariaRepository())->find($usuario->secretaria_id)?->nome : null;
+        $notificacao->pedidoNovaSenha($usuario->nome, $usuario->email, $nomeSecretaria, $ip, $enviado);
+    }
+
+    private function tokenBemFormado(string $token): bool
+    {
+        return (bool) preg_match('/^[a-f0-9]{64}$/', $token);
     }
 
     private function limparTentativas(string $email, string $ip): void

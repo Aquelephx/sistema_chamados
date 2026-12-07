@@ -152,6 +152,38 @@ class AuthController
         return View::render('auth.esqueci', ['msg' => $resultado->data], 'layouts.auth');
     }
 
+    public function showRedefinir(Request $request): string
+    {
+        if (Auth::check()) { Url::redirect(Auth::homeUrl()); exit; }
+
+        $token = (string) $request->query('token', '');
+        $valido = (new AuthService(new UsuarioRepository()))->tokenValido($token);
+
+        return View::render('auth.redefinir', ['token' => $token, 'valido' => $valido], 'layouts.auth');
+    }
+
+    public function redefinir(Request $request): string
+    {
+        $token = (string) $request->input('token', '');
+
+        if (!Csrf::validate($request->input('_token'))) {
+            return View::render('auth.redefinir', ['token' => $token, 'valido' => true, 'erro' => 'Sessão expirada. Tente novamente.'], 'layouts.auth');
+        }
+
+        $resultado = (new AuthService(new UsuarioRepository()))->redefinirSenha(
+            $token,
+            (string) $request->input('senha', ''),
+            (string) $request->input('confirmacao', '')
+        );
+
+        if (!$resultado->success) {
+            $valido = (new AuthService(new UsuarioRepository()))->tokenValido($token);
+            return View::render('auth.redefinir', ['token' => $token, 'valido' => $valido, 'erro' => $resultado->error], 'layouts.auth');
+        }
+
+        return View::render('auth.login', ['sucesso' => $resultado->data], 'layouts.auth');
+    }
+
     public function logout(): void
     {
         (new LembrarService())->esquecer();

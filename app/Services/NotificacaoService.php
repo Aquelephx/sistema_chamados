@@ -26,20 +26,51 @@ class NotificacaoService
         );
     }
 
-    public function pedidoNovaSenha(string $nome, string $email, ?string $secretaria, string $ip): bool
+    public function pedidoNovaSenha(string $nome, string $email, ?string $secretaria, string $ip, bool $linkEnviado = true): bool
     {
         return $this->avisarEquipe(
-            'Pedido de senha temporária no SISATI',
-            'Pedido de senha temporária',
+            'Redefinição de senha solicitada no SISATI',
+            'Pedido de redefinição de senha',
             [
                 'Nome' => $nome,
                 'E-mail' => $email,
                 'Secretaria' => $secretaria ?? 'Não informada',
                 'IP' => $ip,
+                'Situação' => $linkEnviado ? 'Link enviado ao e-mail do usuário' : 'Não foi possível enviar o link ao usuário',
             ],
             'Abrir a lista de usuários',
             '/usuarios'
         );
+    }
+
+    public function linkRedefinicao(string $nome, string $email, string $token, int $validadeMinutos): bool
+    {
+        $mailer = Mailer::daConfiguracao();
+        if ($mailer === null) {
+            error_log('SISATI e-mail ignorado: MAIL_HOST ou remetente não configurado no .env');
+            return false;
+        }
+
+        $link = rtrim((string) ($_ENV['APP_URL'] ?? ''), '/') . Url::to('/redefinir-senha') . '?token=' . $token;
+        $primeiroNome = htmlspecialchars(explode(' ', trim($nome))[0]);
+
+        $html = '<div style="font-family:Arial,sans-serif;color:#0f172a;max-width:520px">'
+            . '<h2 style="margin:0 0 14px">Redefinir sua senha</h2>'
+            . "<p>Olá, {$primeiroNome}. Recebemos um pedido para criar uma nova senha no SISATI.</p>"
+            . '<p style="margin:20px 0"><a href="' . htmlspecialchars($link) . '" style="background:#1e40af;color:#fff;'
+            . 'padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block">Criar nova senha</a></p>'
+            . "<p style=\"font-size:13px;color:#64748b\">O link vale por {$validadeMinutos} minutos e só pode ser usado uma vez. "
+            . 'Se não foi você, ignore este e-mail: sua senha atual continua a mesma.</p></div>';
+
+        $texto = "Olá, {$nome}.\n\nRecebemos um pedido para criar uma nova senha no SISATI.\n"
+            . "Acesse o link para criar a nova senha (vale por {$validadeMinutos} minutos, uso único):\n{$link}\n\n"
+            . "Se não foi você, ignore este e-mail: sua senha atual continua a mesma.\n";
+
+        if (!$mailer->enviar([$email], 'Redefinição de senha do SISATI', $html, $texto)) {
+            error_log('SISATI e-mail não enviado: ' . $mailer->ultimoErro());
+            return false;
+        }
+        return true;
     }
 
     private function avisarEquipe(string $assunto, string $titulo, array $dados, string $textoLink, string $caminho): bool

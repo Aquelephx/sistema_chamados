@@ -298,6 +298,8 @@ class UsuarioController
             return View::render('usuarios.trocar_senha', ['erro' => 'Sessão expirada.'], 'layouts.main');
         }
 
+        $eraTemporaria = Auth::user()->trocar_senha === 1;
+
         $service = new UsuarioService();
         $resultado = $service->alterarSenha(
             Auth::user(),
@@ -310,6 +312,11 @@ class UsuarioController
             return View::render('usuarios.trocar_senha', ['erro' => $resultado->error], 'layouts.main');
         }
 
-        Url::redirect('/chamados'); exit;
+        if ($eraTemporaria) {
+            Url::redirect('/chamados'); exit;
+        }
+
+        Session::flash('sucesso', $resultado->data);
+        Url::redirect('/trocar-senha'); exit;
     }
 }

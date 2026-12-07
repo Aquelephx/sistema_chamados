@@ -2602,3 +2602,70 @@ html.dark-mode textarea:focus {
     outline: 2px solid var(--link);
     outline-offset: 1px;
 }
+
+.senha-campo {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 8px;
+}
+
+.senha-campo input {
+    margin: 0;
+    padding-right: 48px;
+}
+
+form > small.dica {
+    display: block;
+    margin: 4px 0 16px;
+}
+
+.senha-campo .toggle-senha {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.senha-campo .toggle-senha:hover {
+    background: rgba(100, 116, 139, .15);
+    color: var(--principal);
+}
+
+.senha-campo .toggle-senha:active,
+.senha-campo .toggle-senha:focus {
+    transform: translateY(-50%);
+    box-shadow: none;
+}
+
+
+.senha-campo .toggle-senha svg {
+    width: 18px;
+    height: 18px;
+}
+
+html.dark-mode .senha-campo .toggle-senha,
+html.dark-mode .senha-campo .toggle-senha:hover {
+    background: transparent;
+    color: var(--texto-suave);
+    box-shadow: none;
+}
+
+html.dark-mode .senha-campo .toggle-senha:hover {
+    background: var(--card-3);
+    color: var(--link);
+}
