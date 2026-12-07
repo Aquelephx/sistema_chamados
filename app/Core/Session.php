@@ -14,7 +14,7 @@ class Session
                     'lifetime' => 0,
                     'path' => '/',
                     'domain' => '',
-                    'secure' => false, 
+                    'secure' => false,
                     'httponly' => true,
                     'samesite' => 'Lax'
                 ]);
@@ -30,7 +30,7 @@ class Session
             session_regenerate_id(true);
         }
         $_SESSION['usuario_id'] = $usuarioId;
-        $_SESSION['ultima_atividade'] = time(); 
+        $_SESSION['ultima_atividade'] = time();
     }
 
     public static function usuarioId(): ?int
@@ -51,8 +51,8 @@ class Session
         session_destroy();
     }
 
-    
-    public static function verificarInatividade(int $timeoutSegundos = 1800): void 
+
+    public static function verificarInatividade(int $timeoutSegundos = 1800): void
     {
         self::iniciar();
         if (isset($_SESSION['usuario_id'])) {
@@ -62,7 +62,7 @@ class Session
                 Url::redirect('/login');
                 exit;
             }
-            $_SESSION['ultima_atividade'] = time(); 
+            $_SESSION['ultima_atividade'] = time();
         }
     }
 

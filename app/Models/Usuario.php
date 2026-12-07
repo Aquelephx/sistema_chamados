@@ -22,21 +22,21 @@ class Usuario extends Model
     public ?string $aprovado_em = null;
     public ?int $aprovado_por = null;
     public ?string $criado_em = null;
-    
+
     public ?string $foto = null;
     public ?string $bio = null;
 
-    
+
     public ?string $secretaria_nome = null;
     public ?string $localizacao_nome = null;
 
-    
+
     public function podeAcessar(): bool
     {
         return $this->ativo === 1 && $this->status_aprovacao !== 'rejeitado';
     }
 
-    
+
     public function estaAprovado(): bool
     {
         return $this->status_aprovacao === 'aprovado';

@@ -24,10 +24,10 @@ class HistoricoRepository extends AbstractRepository
                 LEFT JOIN usuarios u ON h.usuario_id = u.id
                 WHERE h.chamado_id = :id
                 ORDER BY h.criado_em ASC";
-                
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $chamadoId]);
-        
+
         $rows = $stmt->fetchAll();
         $historicos = [];
 

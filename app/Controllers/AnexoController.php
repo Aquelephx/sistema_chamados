@@ -24,7 +24,7 @@ class AnexoController
         $chamado = $chamadoRepo->find($anexo->chamado_id);
         $usuario = Auth::user();
 
-        
+
         $ehEquipe = in_array($usuario->perfil, ['tecnico', 'admin'], true);
         if ($chamado === null || ($chamado->solicitante_id !== $usuario->id && !$ehEquipe)) {
             http_response_code(403); echo "Acesso negado."; return;
@@ -33,14 +33,14 @@ class AnexoController
         header('Content-Type: ' . $anexo->mime);
         header('Content-Length: ' . $anexo->tamanho);
         header('X-Content-Type-Options: nosniff');
-        header('Cache-Control: private, max-age=86400'); 
+        header('Cache-Control: private, max-age=86400');
         echo $anexo->conteudo;
         exit;
     }
 
     public function destroy(Request $request, string $id): void
     {
-        
+
         if (!Csrf::validate($request->input('_token'))) {
             Url::redirect('/chamados'); exit;
         }
@@ -51,7 +51,7 @@ class AnexoController
         if ($anexo === null) { Url::redirect('/chamados'); exit; }
 
         $usuario = Auth::user();
-        
+
         if ($anexo->usuario_id !== $usuario->id && $usuario->perfil !== 'admin') {
             Url::redirect('/chamados/' . $anexo->chamado_id); exit;
         }

@@ -13,7 +13,7 @@
             <div><?= htmlspecialchars($erro) ?></div>
         </div>
     <?php endif; ?>
-    
+
     <?php if ($sucesso = \App\Core\Session::getFlash('sucesso')): ?>
         <div class="alerta alerta-sucesso" role="status">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -23,9 +23,9 @@
 
     <form method="POST" action="<?= \App\Core\Url::to('/meu-perfil') ?>" enctype="multipart/form-data">
         <?= \App\Core\Csrf::field() ?>
-        
+
         <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px;">
-            
+
             <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
                 <div class="avatar-preview" id="avatar-preview">
                     <?php if ($usuario->foto && file_exists(dirname(__DIR__, 3) . '/public/assets/avatars/' . $usuario->foto)): ?>
@@ -34,12 +34,12 @@
                         <span style="font-size: 2rem; font-weight: bold; color: var(--texto-suave);"><?= $usuario->inicial() ?></span>
                     <?php endif; ?>
                 </div>
-                
+
                 <?php if ($usuario->foto && file_exists(dirname(__DIR__, 3) . '/public/assets/avatars/' . $usuario->foto)): ?>
                     <button type="submit" formaction="<?= \App\Core\Url::to('/meu-perfil/remover-foto') ?>" onclick="return confirm('Deseja realmente remover sua foto de perfil?');" style="background: none; border: none; color: #dc2626; font-size: 0.75rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0;">Remover foto</button>
                 <?php endif; ?>
             </div>
-            
+
             <div style="flex: 1;">
                 <label class="rot" style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--azul-texto); text-transform: uppercase; margin-bottom: 6px;">Alterar Foto</label>
                 <label for="input-foto-original" class="btn-escolher-foto">
@@ -87,7 +87,7 @@
             <label class="rot">Perfil de Acesso</label>
             <input type="text" value="<?= htmlspecialchars($usuario->perfil) ?>" disabled style="width: 100%; background: var(--campo-desab); cursor: not-allowed;">
         </div>
-        
+
         <button type="submit" style="width: 100%;">Salvar Alterações</button>
     </form>
 </div>

@@ -12,12 +12,12 @@
 
     <form method="POST" action="<?= \App\Core\Url::to('/secretarias') ?>">
         <?= \App\Core\Csrf::field() ?>
-        
+
         <div class="campo" style="margin-bottom: 16px;">
             <label class="rot">Nome da Secretaria</label>
             <input type="text" name="nome" required placeholder="Ex: SEAD, SEFIN, SEMED..." style="width: 100%;">
         </div>
-        
+
         <button type="submit" style="width: 100%;">Cadastrar</button>
     </form>
 </div>

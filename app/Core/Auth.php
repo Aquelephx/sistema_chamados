@@ -12,7 +12,7 @@ class Auth
     private static ?Usuario $usuarioLogado = null;
     private static bool $buscou = false;
 
-    
+
     public static function user(): ?Usuario
     {
         if (self::$buscou) {
@@ -28,7 +28,7 @@ class Auth
         $repo = new UsuarioRepository();
         $usuario = $repo->find($id);
 
-        
+
         if ($usuario === null || !$usuario->podeAcessar()) {
             Session::logout();
             return null;
@@ -38,7 +38,7 @@ class Auth
         return $usuario;
     }
 
-    
+
     public static function homeUrl(): string
     {
         $u = self::user();

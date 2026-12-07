@@ -20,21 +20,21 @@ class LembrarService
         $this->repo = new SessaoLembradaRepository();
     }
 
-    
+
     public function lembrar(int $usuarioId): void
     {
         $agora = time();
         $this->repo->limparExpiradas(date('Y-m-d H:i:s', $agora));
 
-        $seletor   = bin2hex(random_bytes(16)); 
-        $validador = bin2hex(random_bytes(32)); 
+        $seletor   = bin2hex(random_bytes(16));
+        $validador = bin2hex(random_bytes(32));
         $expira    = $agora + self::DIAS * 86400;
 
         $this->repo->criar($usuarioId, $seletor, hash('sha256', $validador), date('Y-m-d H:i:s', $expira));
         $this->enviarCookie($seletor . ':' . $validador, $expira);
     }
 
-    
+
     public function restaurarSessao(): bool
     {
         $partes = $this->lerCookie();
@@ -49,7 +49,7 @@ class LembrarService
             return false;
         }
 
-        
+
         $vencido = strtotime((string) $registro['expira_em']) < time();
         $confere = hash_equals((string) $registro['validador_hash'], hash('sha256', $validador));
         if ($vencido || !$confere) {
@@ -58,7 +58,7 @@ class LembrarService
             return false;
         }
 
-        
+
         $usuario = (new UsuarioRepository())->find((int) $registro['usuario_id']);
         if ($usuario === null || !$usuario->podeAcessar()) {
             $this->repo->deletarPorSeletor($seletor);
@@ -66,11 +66,11 @@ class LembrarService
             return false;
         }
 
-        Session::login($usuario->id); 
+        Session::login($usuario->id);
         return true;
     }
 
-    
+
     public function esquecer(): void
     {
         $partes = $this->lerCookie();
@@ -80,17 +80,17 @@ class LembrarService
         $this->apagarCookie();
     }
 
-    
+
     public function esquecerTodos(int $usuarioId): void
     {
         $this->repo->deletarPorUsuario($usuarioId);
     }
 
-    
+
     private function lerCookie(): ?array
     {
         $valor = $_COOKIE[self::COOKIE] ?? '';
-        
+
         if (!is_string($valor) || !preg_match('/^([a-f0-9]{32}):([a-f0-9]{64})$/', $valor, $m)) {
             return null;
         }
@@ -106,7 +106,7 @@ class LembrarService
             'expires'  => $expira,
             'path'     => '/',
             'secure'   => $this->https(),
-            'httponly' => true,   
+            'httponly' => true,
             'samesite' => 'Lax',
         ]);
         $_COOKIE[self::COOKIE] = $valor;

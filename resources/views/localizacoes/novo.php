@@ -12,7 +12,7 @@
 
     <form method="POST" action="<?= \App\Core\Url::to('/locais') ?>">
         <?= \App\Core\Csrf::field() ?>
-        
+
         <div class="campo" style="margin-bottom: 16px;">
             <label class="rot">Secretaria</label>
             <select name="secretaria_id" required style="width: 100%;">
@@ -27,7 +27,7 @@
             <label class="rot">Nome do Local</label>
             <input type="text" name="nome" required placeholder="Ex: Recepção, Sala de TI, Arquivo..." style="width: 100%;">
         </div>
-        
+
         <button type="submit" style="width: 100%;">Cadastrar Local</button>
     </form>
 </div>

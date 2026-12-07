@@ -19,7 +19,7 @@ class ApiController
         }
 
         $repo = new DashboardRepository();
-        
+
         $dados = [
             'gerais' => $repo->getIndicadoresGerais(),
             'tabela_categorias' => $repo->getTabelaCategorias(),

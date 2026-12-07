@@ -14,6 +14,6 @@ class Comentario extends Model
     public string $texto = '';
     public ?string $criado_em = null;
 
-    
+
     public ?string $usuario_nome = null;
 }

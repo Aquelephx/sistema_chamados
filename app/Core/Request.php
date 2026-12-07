@@ -20,7 +20,7 @@ class Request
         $uri = preg_replace('#^/public#', '', $uri);
         $uri = preg_replace('#^/index\.php#', '', $uri);
         $uri = rtrim($uri, '/') ?: '/';
-        
+
         return new self($uri, $_SERVER['REQUEST_METHOD'] ?? 'GET', $_POST ?? [], $_GET ?? [], $_FILES ?? []);
     }
 
@@ -29,7 +29,7 @@ class Request
     public function input(string $key, mixed $default = null): mixed { return $this->body[$key] ?? $default; }
     public function query(string $key, mixed $default = null): mixed { return $this->query[$key] ?? $default; }
     public function all(): array { return $this->body; }
-    
+
     public function files(string $key): array
     {
         if (!isset($this->files[$key])) {
@@ -38,12 +38,12 @@ class Request
 
         $fileData = $this->files[$key];
 
-        
+
         if (!is_array($fileData['name'])) {
             return [$fileData];
         }
 
-        
+
         $normalized = [];
         $count = count($fileData['name']);
         for ($i = 0; $i < $count; $i++) {
@@ -62,7 +62,7 @@ class Request
         return $normalized;
     }
 
-    
+
     public function file(string $key): ?array
     {
         $files = $this->files($key);

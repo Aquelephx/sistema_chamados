@@ -17,16 +17,16 @@ class AnexoRepository extends AbstractRepository
 
     public function findByChamadoId(int $chamadoId): array
     {
-        
+
         $sql = "SELECT a.id, a.chamado_id, a.usuario_id, a.nome_original, a.mime, a.tamanho, a.criado_em, u.nome AS usuario_nome
                 FROM {$this->table} a
                 JOIN usuarios u ON a.usuario_id = u.id
                 WHERE a.chamado_id = :id
                 ORDER BY a.criado_em ASC";
-                
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $chamadoId]);
-        
+
         $rows = $stmt->fetchAll();
         $anexos = [];
 

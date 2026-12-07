@@ -6,7 +6,7 @@ namespace App\Core;
 
 abstract class Model
 {
-    
+
     public function fromArray(array $data): static
     {
         foreach ($data as $key => $value) {
@@ -22,7 +22,7 @@ abstract class Model
         return $this;
     }
 
-    
+
     public function toArray(): array
     {
         return get_object_vars($this);

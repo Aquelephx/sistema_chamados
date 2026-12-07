@@ -31,7 +31,7 @@ class AnexoService
 
         $enviados = 0;
         $erros = [];
-        $limiteBytes = 5 * 1024 * 1024; 
+        $limiteBytes = 5 * 1024 * 1024;
 
         foreach ($files as $file) {
             if ($enviados >= $vagas) {
@@ -46,7 +46,7 @@ class AnexoService
                 continue;
             }
 
-            
+
             if ($file['size'] > $limiteBytes) {
                 $erros[] = "A imagem {$file['name']} excede o limite de 5MB. Tire uma foto com qualidade menor ou compacte a imagem.";
                 continue;
@@ -61,7 +61,7 @@ class AnexoService
                 continue;
             }
 
-            
+
             $dim = @getimagesize($file['tmp_name']);
             if (!$dim || $dim[0] > 10000 || $dim[1] > 10000 || ($dim[0] * $dim[1]) > 25000000) {
                 $erros[] = "A imagem {$file['name']} tem dimensões grandes demais.";
@@ -74,7 +74,7 @@ class AnexoService
                 continue;
             }
 
-            
+
             $image = $this->corrigirOrientacao($image, $file['tmp_name'], $mime);
 
             $largura = imagesx($image);
@@ -85,7 +85,7 @@ class AnexoService
                 $ratio = $largura > $altura ? $maxSize / $largura : $maxSize / $altura;
                 $novaLargura = (int)($largura * $ratio);
                 $novaAltura = (int)($altura * $ratio);
-                
+
                 $novaImagem = imagecreatetruecolor($novaLargura, $novaAltura);
                 imagealphablending($novaImagem, false);
                 imagesavealpha($novaImagem, true);
@@ -94,7 +94,7 @@ class AnexoService
                 $image = $novaImagem;
             }
 
-            
+
             $flat = imagecreatetruecolor(imagesx($image), imagesy($image));
             imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));
             imagecopy($flat, $image, 0, 0, 0, 0, imagesx($image), imagesy($image));
@@ -126,7 +126,7 @@ class AnexoService
         return Result::error(implode(' ', $erros));
     }
 
-    
+
     private function corrigirOrientacao(\GdImage $image, string $caminho, string $mime): \GdImage
     {
         if ($mime !== 'image/jpeg' || !function_exists('exif_read_data')) {

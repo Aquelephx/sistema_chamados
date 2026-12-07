@@ -11,7 +11,7 @@ use PDO;
 abstract class AbstractRepository
 {
     protected PDO $db;
-    
+
     protected string $table;
     protected string $entityClass;
     protected array $fillable = [];
@@ -62,14 +62,14 @@ abstract class AbstractRepository
         $placeholders = ':' . implode(', :', $columns);
 
         $sql = "INSERT INTO {$this->table} ({$fields}) VALUES ({$placeholders})";
-        
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute($data);
 
         return (int) $this->db->lastInsertId();
     }
 
-    
+
     public function update(int $id, array $data): bool
     {
         if ($id <= 0) {
@@ -94,7 +94,7 @@ abstract class AbstractRepository
         $data['_id'] = $id;
 
         $stmt = $this->db->prepare($sql);
-        
+
         return $stmt->execute($data);
     }
 
@@ -106,7 +106,7 @@ abstract class AbstractRepository
 
         $sql = "DELETE FROM {$this->table} WHERE id = :id";
         $stmt = $this->db->prepare($sql);
-        
+
         return $stmt->execute(['id' => $id]);
     }
 

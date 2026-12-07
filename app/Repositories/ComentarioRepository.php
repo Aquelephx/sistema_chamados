@@ -17,7 +17,7 @@ class ComentarioRepository extends AbstractRepository
         'texto'
     ];
 
-    
+
     public function findByChamadoId(int $chamadoId): array
     {
         $sql = "SELECT c.*, u.nome AS usuario_nome
@@ -25,10 +25,10 @@ class ComentarioRepository extends AbstractRepository
                 JOIN usuarios u ON c.usuario_id = u.id
                 WHERE c.chamado_id = :id
                 ORDER BY c.criado_em ASC";
-                
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $chamadoId]);
-        
+
         $rows = $stmt->fetchAll();
         $comentarios = [];
 

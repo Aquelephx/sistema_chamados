@@ -1,6 +1,6 @@
-<?php 
-    $flashErro = \App\Core\Session::getFlash('erro'); 
-    $msgErro = $erro ?? $flashErro; 
+<?php
+    $flashErro = \App\Core\Session::getFlash('erro');
+    $msgErro = $erro ?? $flashErro;
 ?>
 
 <div class="auth-heading">

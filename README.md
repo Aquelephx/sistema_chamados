@@ -99,6 +99,7 @@ O solicitante **nunca** recebe a nota interna: o servidor nem envia esse texto p
 
 - O ícone de olho no login e no cadastro mostra/oculta a senha.
 - **Esqueci a senha:** a pessoa registra o pedido e o administrador gera uma **senha temporária** em *Usuários*. No próximo login ela é obrigada a trocar.
+- **Aviso por e-mail:** quando alguém pede acesso (cadastro) ou senha temporária, a equipe recebe um e-mail com os dados da pessoa e um botão que abre a tela de Usuários. Veja a seção 7.
 - O login tem limite de tentativas (5 erros bloqueiam por 15 minutos).
 
 ---
@@ -158,7 +159,11 @@ Siga sempre esta ordem:
    ```bash
    mysql -u SEU_USUARIO -p < database/migrations/2026_12_02_aprovacao_usuarios_e_numero_secretarias.sql
    ```
-   Ela só **adiciona colunas** (nada é apagado):
+   Se o seu sistema é anterior ao campo "Seu nome" do chamado, rode também:
+   ```bash
+   mysql -u SEU_USUARIO -p sistema_chamados < database/migrations/2026_12_07_nome_solicitante_chamados.sql
+   ```
+   As migrações só **adicionam colunas** (nada é apagado):
    - `usuarios`: `status_aprovacao`, `aprovado_em`, `aprovado_por` (quem já existe fica *aprovado*).
    - `secretarias`: `numero` (preenchido 1, 2, 3… na ordem atual).
 3. **Copie os arquivos novos** por cima dos antigos. Se o seu servidor tem arquivos personalizados (título, cores, textos), copie só os arquivos alterados e compare antes de sobrescrever.
@@ -180,6 +185,13 @@ Siga sempre esta ordem:
 | `APP_CODIGO_INSTITUICAO` | Código exigido no cadastro de novos usuários (use algo longo) |
 | `DB_HOST`, `DB_PORT` | Servidor e porta do MySQL |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Banco e credenciais |
+| `MAIL_HOST`, `MAIL_PORT` | Servidor SMTP e porta. Deixe `MAIL_HOST` vazio para desligar os avisos |
+| `MAIL_ENCRYPTION` | `tls` (porta 587), `ssl` (porta 465) ou `none` (porta 25) |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Login do e-mail que envia (Gmail e Outlook pedem *senha de app*) |
+| `MAIL_FROM`, `MAIL_FROM_NAME` | Endereço e nome que aparecem como remetente |
+| `MAIL_NOTIFY` | Quem recebe os avisos, separados por vírgula. Vazio = todos os administradores ativos |
+
+Se o e-mail falhar (servidor fora do ar, senha errada), o sistema continua normal: o pedido é registrado e o erro vai para o log do PHP.
 
 ---
 

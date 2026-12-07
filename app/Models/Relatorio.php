@@ -15,11 +15,11 @@ class Relatorio extends Model
     public string $tipo = '';
     public ?string $equipamento = null;
     public int $tempo_min = 0;
-    public string $solucao = ''; 
-    public ?string $solucao_publica = null; 
+    public string $solucao = '';
+    public ?string $solucao_publica = null;
     public ?string $criado_em = null;
     public ?string $atualizado_em = null;
 
-    
+
     public ?string $tecnico = null;
 }

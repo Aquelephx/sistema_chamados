@@ -13,16 +13,16 @@ class ChamadoRepository extends AbstractRepository
     protected string $entityClass = Chamado::class;
 
     protected array $fillable = [
-        'titulo', 'descricao', 'prioridade', 'categoria', 'status', 
-        'solicitante_id', 'responsavel_id', 'localizacao_id', 'secretaria_id', 
-        'assumido_em', 'fechado_em', 'sla_pausado_em', 'tempo_pausado_minutos', 'motivo_pausa',    'avaliacao',  
+        'titulo', 'descricao', 'prioridade', 'categoria', 'status',
+        'solicitante_id', 'responsavel_id', 'localizacao_id', 'secretaria_id', 'nome_solicitante',
+        'assumido_em', 'fechado_em', 'sla_pausado_em', 'tempo_pausado_minutos', 'motivo_pausa',    'avaliacao',
     'comentario_avaliacao'
     ];
 
     public function find(int $id): ?Model
     {
-        $sql = "SELECT c.*, 
-                       sol.nome AS solicitante_nome, 
+        $sql = "SELECT c.*,
+                       sol.nome AS solicitante_nome,
                        loc.nome AS localizacao_nome,
                        sec.nome AS secretaria_nome,
                        sla.prazo_horas,
@@ -35,9 +35,9 @@ class ChamadoRepository extends AbstractRepository
                 JOIN sla_prazos sla ON c.prioridade = sla.prioridade
                 LEFT JOIN chamado_responsaveis cr ON c.id = cr.chamado_id
                 LEFT JOIN usuarios u ON cr.usuario_id = u.id
-                WHERE c.id = :id 
+                WHERE c.id = :id
                 GROUP BY c.id LIMIT 1";
-                
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['id' => $id]);
         $row = $stmt->fetch();
@@ -82,8 +82,8 @@ class ChamadoRepository extends AbstractRepository
     {
         $offset = ($pagina - 1) * $porPagina;
 
-        $sql = "SELECT c.*, 
-                       sol.nome AS solicitante_nome, 
+        $sql = "SELECT c.*,
+                       sol.nome AS solicitante_nome,
                        loc.nome AS localizacao_nome,
                        sec.nome AS secretaria_nome,
                        sla.prazo_horas,
@@ -126,7 +126,7 @@ class ChamadoRepository extends AbstractRepository
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
-        
+
         $rows = $stmt->fetchAll();
         $chamados = [];
 
@@ -168,15 +168,15 @@ class ChamadoRepository extends AbstractRepository
 
         if ($perfil === 'admin') {
             $resumo['encerrados_semana'] = (int) $this->db->query("
-                SELECT COUNT(*) FROM chamados 
-                WHERE status IN ('resolvido', 'fechado') 
+                SELECT COUNT(*) FROM chamados
+                WHERE status IN ('resolvido', 'fechado')
                 AND fechado_em >= DATE_SUB(NOW(), INTERVAL 7 DAY)
             ")->fetchColumn();
         } else {
             $stmt = $this->db->prepare("
                 SELECT COUNT(*) FROM chamados c
                 JOIN chamado_responsaveis cr ON c.id = cr.chamado_id
-                WHERE c.status IN ('resolvido', 'fechado') 
+                WHERE c.status IN ('resolvido', 'fechado')
                 AND cr.usuario_id = :id
                 AND c.fechado_em >= DATE_SUB(NOW(), INTERVAL 7 DAY)
             ");

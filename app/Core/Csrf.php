@@ -6,7 +6,7 @@ namespace App\Core;
 
 class Csrf
 {
-    
+
     public static function token(): string
     {
         Session::iniciar();
@@ -16,14 +16,14 @@ class Csrf
         return $_SESSION['csrf_token'];
     }
 
-    
+
     public static function field(): string
     {
         $token = self::token();
         return '<input type="hidden" name="_token" value="' . htmlspecialchars($token) . '">';
     }
 
-    
+
     public static function validate(?string $token): bool
     {
         Session::iniciar();

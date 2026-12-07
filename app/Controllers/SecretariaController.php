@@ -54,7 +54,7 @@ class SecretariaController
         Url::redirect('/secretarias'); exit;
     }
 
-    
+
     public function show(Request $request, string $numero): string
     {
         if (!Auth::isAdmin()) { Url::redirect('/chamados'); exit; }
@@ -96,7 +96,7 @@ class SecretariaController
             ], 'layouts.main');
         }
 
-        
+
         $repo->create(['nome' => $nome, 'secretaria_id' => $secretaria->id, 'ativo' => 1]);
         Session::flash('sucesso', 'Local cadastrado em ' . $secretaria->nome . '.');
         Url::redirect($voltar); exit;
@@ -178,7 +178,7 @@ class SecretariaController
         Url::redirect('/secretarias'); exit;
     }
 
-    
+
     private function resolver(string $numero): Secretaria
     {
         $secretaria = ctype_digit($numero) ? (new SecretariaRepository())->findByNumero((int) $numero) : null;

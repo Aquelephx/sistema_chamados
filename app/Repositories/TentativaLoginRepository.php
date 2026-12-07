@@ -8,15 +8,15 @@ class TentativaLoginRepository extends AbstractRepository
 {
     protected string $table = 'tentativas_login';
     protected string $entityClass = \App\Core\Model::class;
-    protected array $fillable = ['email', 'ip']; 
+    protected array $fillable = ['email', 'ip'];
 
     public function contarPorIp(string $marcador, string $ip, int $minutos): int
     {
-        $sql = "SELECT COUNT(*) FROM {$this->table} 
-                WHERE email = :marcador AND ip = :ip 
+        $sql = "SELECT COUNT(*) FROM {$this->table}
+                WHERE email = :marcador AND ip = :ip
                 AND criado_em > DATE_SUB(NOW(), INTERVAL :minutos MINUTE)";
         $stmt = $this->db->prepare($sql);
-        
+
         $sql = str_replace(':minutos', (string)$minutos, $sql);
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['marcador' => $marcador, 'ip' => $ip]);
@@ -28,7 +28,7 @@ class TentativaLoginRepository extends AbstractRepository
         $this->create([
             'email' => $marcador,
             'ip' => $ip
-           
+
         ]);
     }
 }

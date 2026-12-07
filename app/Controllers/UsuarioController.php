@@ -25,10 +25,10 @@ class UsuarioController
         $repo = new UsuarioRepository();
         $secRepo = new SecretariaRepository();
         $locRepo = new LocalizacaoRepository();
-        
+
         $pagina = max(1, (int) $request->query('page', 1));
         $porPagina = 10;
-        
+
         $busca = mb_substr(trim((string) $request->query('busca', '')), 0, 100);
         $situacao = (string) $request->query('situacao', '');
         if (!in_array($situacao, ['pendente', 'aprovado', 'rejeitado', 'inativo'], true)) { $situacao = ''; }
@@ -36,21 +36,21 @@ class UsuarioController
         $total = $repo->countAll($busca, $situacao);
         $totalPaginas = max(1, (int) ceil($total / $porPagina));
         if ($pagina > $totalPaginas) $pagina = $totalPaginas;
-        
+
         $offset = ($pagina - 1) * $porPagina;
         $usuarios = $repo->getAllPaginated($porPagina, $offset, $busca, $situacao);
 
-        
+
         $pendentes = (int) Database::connection()
             ->query("SELECT COUNT(*) FROM usuarios WHERE ativo = 1 AND status_aprovacao = 'aprovado' AND pediu_senha_em IS NOT NULL")
             ->fetchColumn();
 
         return View::render('usuarios.index', [
-            'usuarios' => $usuarios, 
+            'usuarios' => $usuarios,
             'pendentes' => $pendentes,
             'aguardandoAprovacao' => $repo->countPendentes(),
-            'pagina' => $pagina, 
-            'totalPaginas' => $totalPaginas, 
+            'pagina' => $pagina,
+            'totalPaginas' => $totalPaginas,
             'total' => $total,
             'busca' => $busca,
             'situacao' => $situacao,
@@ -80,7 +80,7 @@ class UsuarioController
         $secretariaId  = $request->input('secretaria_id')  ? (int)$request->input('secretaria_id')  : null;
         $localizacaoId = $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null;
 
-        
+
         if ($secretariaId !== null && (new SecretariaRepository())->find($secretariaId) === null) {
             Session::flash('erro', 'Secretaria inválida.');
             Url::redirect('/usuarios'); exit;
@@ -162,7 +162,7 @@ class UsuarioController
         }
 
         $ativar = $request->input('acao') === 'ativar';
-        
+
         $service = new UsuarioService();
         $res = $service->alterarStatus($usuarioId, $ativar);
 
@@ -173,10 +173,10 @@ class UsuarioController
     public function formPerfil(Request $request): string
 {
     $usuario = Auth::user();
-    
+
     $secRepo = new SecretariaRepository();
     $locRepo = new LocalizacaoRepository();
-    
+
     $secretaria = $usuario->secretaria_id ? $secRepo->find($usuario->secretaria_id) : null;
     $local = $usuario->localizacao_id ? $locRepo->find($usuario->localizacao_id) : null;
 
@@ -196,7 +196,7 @@ class UsuarioController
 
         $nome = trim((string) $request->input('nome', ''));
         $email = strtolower(trim((string) $request->input('email', '')));
-        $bio = mb_substr(trim((string) $request->input('bio', '')), 0, 500); 
+        $bio = mb_substr(trim((string) $request->input('bio', '')), 0, 500);
         $usuario = Auth::user();
 
         if (empty($nome) || empty($email)) {
@@ -225,9 +225,9 @@ class UsuarioController
         if ($file && $file['error'] === UPLOAD_ERR_OK) {
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
             $mime = $finfo->file($file['tmp_name']);
-            
+
             if (in_array($mime, ['image/jpeg', 'image/png', 'image/webp'])) {
-                
+
                 $dim = @getimagesize($file['tmp_name']);
                 if ($file['size'] > 5 * 1024 * 1024 || !$dim || $dim[0] > 10000 || $dim[1] > 10000 || ($dim[0] * $dim[1]) > 25000000) {
                     Session::flash('erro', 'Imagem grande demais. Use uma foto de até 5MB.');
@@ -238,22 +238,22 @@ class UsuarioController
                     $largura = imagesx($image);
                     $altura = imagesy($image);
                     $tamanho = min($largura, $altura);
-                    
+
                     $x = (int) (($largura - $tamanho) / 2);
                     $y = (int) (($altura - $tamanho) / 2);
-                    
+
                     $novaImagem = imagecreatetruecolor(200, 200);
                     imagecopyresampled($novaImagem, $image, 0, 0, $x, $y, 200, 200, $tamanho, $tamanho);
-                    
+
                     $nomeArquivo = 'user_' . $usuario->id . '.jpg';
                     $caminhoPasta = dirname(__DIR__, 2) . '/public/assets/avatars/';
-                    
+
                     if (!is_dir($caminhoPasta)) { mkdir($caminhoPasta, 0755, true); }
-                    
+
                     imagejpeg($novaImagem, $caminhoPasta . $nomeArquivo, 85);
                     imagedestroy($novaImagem);
                     imagedestroy($image);
-                    
+
                     $dadosUpdate['foto'] = $nomeArquivo;
                 }
             } else {
@@ -300,9 +300,9 @@ class UsuarioController
 
         $service = new UsuarioService();
         $resultado = $service->alterarSenha(
-            Auth::user(), 
-            $request->input('senha_atual', ''), 
-            $request->input('nova_senha', ''), 
+            Auth::user(),
+            $request->input('senha_atual', ''),
+            $request->input('nova_senha', ''),
             $request->input('confirmacao', '')
         );
 

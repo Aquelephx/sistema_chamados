@@ -10,7 +10,7 @@ class UsuarioRepository extends AbstractRepository
 {
     protected string $table = 'usuarios';
     protected string $entityClass = Usuario::class;
-    
+
     protected array $fillable = [
         'nome',
         'email',
@@ -33,10 +33,15 @@ class UsuarioRepository extends AbstractRepository
         $sql = "SELECT * FROM {$this->table} WHERE email = :email LIMIT 1";
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['email' => $email]);
-        
+
         $row = $stmt->fetch();
         if (!$row) return null;
         return (new Usuario())->fromArray($row);
+    }
+
+    public function emailsAdministradores(): array
+    {
+        return $this->db->query("SELECT email FROM {$this->table} WHERE perfil = 'admin' AND ativo = 1 AND status_aprovacao = 'aprovado'")->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     public function countPendentes(): int
@@ -44,14 +49,14 @@ class UsuarioRepository extends AbstractRepository
         return (int) $this->db->query("SELECT COUNT(*) FROM {$this->table} WHERE status_aprovacao = 'pendente'")->fetchColumn();
     }
 
-    
+
     private function filtroWhere(string $busca, string $situacao): array
     {
         $where = [];
         $params = [];
 
         if ($busca !== '') {
-            
+
             $like = '%' . addcslashes($busca, '\\%_') . '%';
             $where[] = "(nome LIKE :b1 OR email LIKE :b2)";
             $params['b1'] = $like;

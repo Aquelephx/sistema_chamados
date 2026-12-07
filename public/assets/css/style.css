@@ -1881,6 +1881,9 @@ html.dark-mode .modal-box {
     box-shadow: none;
 }
 
+html.dark-mode .chamado-item {
+}
+
 html.dark-mode .chamado-item:hover {
     border-color: var(--borda-forte);
     box-shadow: none;
@@ -2274,6 +2277,9 @@ html.dark-mode .paginacao .atual {
 html.dark-mode .paginacao .desabilitado {
     background: #0d1527;
     opacity: .6;
+}
+
+html.dark-mode .aviso {
 }
 
 html.dark-mode .alerta {

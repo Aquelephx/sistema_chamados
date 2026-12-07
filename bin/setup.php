@@ -41,7 +41,7 @@ $user  = perguntar('Usuário (precisa poder criar banco)', 'root');
 $senha = perguntar('Senha do banco');
 
 try {
-    
+
     $pdo = new PDO(
         "mysql:host=$host;port=$porta;charset=utf8mb4",
         $user,

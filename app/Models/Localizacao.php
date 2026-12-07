@@ -12,6 +12,6 @@ class Localizacao extends Model
     public ?int $secretaria_id = null;
     public string $nome = '';
     public int $ativo = 1;
-    
+
     public ?string $secretaria_nome = null;
 }

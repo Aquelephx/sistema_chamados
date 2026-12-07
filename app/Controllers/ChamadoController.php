@@ -31,7 +31,7 @@ class ChamadoController
 
         $repo = new ChamadoRepository();
         $usuario = Auth::user();
-        
+
         $filtros = [
             'busca' => $request->query('busca', ''),
             'status' => $request->query('status', ''),
@@ -41,7 +41,7 @@ class ChamadoController
 
         $pagina = max(1, (int) $request->query('page', 1));
         $porPagina = 10;
-        
+
         $total = $repo->countSearch($filtros, $usuario->id, $usuario->perfil);
         $totalPaginas = max(1, (int) ceil($total / $porPagina));
         if ($pagina > $totalPaginas) $pagina = $totalPaginas;
@@ -54,17 +54,17 @@ class ChamadoController
         }
 
         return View::render('chamados.index', [
-            'usuario' => $usuario, 
-            'chamados' => $chamados, 
+            'usuario' => $usuario,
+            'chamados' => $chamados,
             'filtros' => $filtros,
-            'pagina' => $pagina, 
-            'totalPaginas' => $totalPaginas, 
-            'total' => $total, 
+            'pagina' => $pagina,
+            'totalPaginas' => $totalPaginas,
+            'total' => $total,
             'resumo' => $resumo
         ], 'layouts.main');
     }
 
-    
+
     private function podeAcessar(object $chamado, object $usuario): bool
     {
         return $chamado->solicitante_id === $usuario->id
@@ -77,9 +77,9 @@ class ChamadoController
     $repo = new ChamadoRepository();
     $chamado = $repo->find($chamadoId);
 
-    if ($chamado === null) { 
-    http_response_code(404); 
-    return \App\Core\View::render('errors.404', [], 'layouts.main'); 
+    if ($chamado === null) {
+    http_response_code(404);
+    return \App\Core\View::render('errors.404', [], 'layouts.main');
 }
 
     $usuario = Auth::user();
@@ -99,7 +99,7 @@ class ChamadoController
     $relatorioRepo = new RelatorioRepository();
     $relatorio = $relatorioRepo->findByChamadoId($chamadoId);
 
-    
+
     if ($relatorio && !in_array($usuario->perfil, ['tecnico', 'admin'], true)) {
         $publico = new \App\Models\Relatorio();
         $publico->solucao_publica = $chamado->status === 'fechado' ? $relatorio->solucao_publica : null;
@@ -109,11 +109,11 @@ class ChamadoController
     $userRepo = new UsuarioRepository();
     $tecnicos = array_filter($userRepo->all(), fn($u) => in_array($u->perfil, ['tecnico', 'admin']));
 
-    
+
     $solicitante = $userRepo->find($chamado->solicitante_id);
     $secRepo = new SecretariaRepository();
     $locRepo = new LocalizacaoRepository();
-    
+
     $solicitanteSec = $solicitante && $solicitante->secretaria_id ? $secRepo->find($solicitante->secretaria_id) : null;
     $solicitanteLoc = $solicitante && $solicitante->localizacao_id ? $locRepo->find($solicitante->localizacao_id) : null;
 
@@ -124,9 +124,9 @@ class ChamadoController
         'usuario' => $usuario, 'chamado' => $chamado, 'comentarios' => $comentarios,
         'historicos' => $historicos, 'anexos' => $anexos, 'relatorio' => $relatorio,
         'tecnicos' => $tecnicos, 'origem' => $origem,
-        'solicitante' => $solicitante,           
-        'solicitanteSec' => $solicitanteSec,     
-        'solicitanteLoc' => $solicitanteLoc      
+        'solicitante' => $solicitante,
+        'solicitanteSec' => $solicitanteSec,
+        'solicitanteLoc' => $solicitanteLoc
     ], 'layouts.main');
 }
 
@@ -135,20 +135,20 @@ class ChamadoController
         $chamadoId = (int) $id;
         $usuario = Auth::user();
 
-        if (!Csrf::validate($request->input('_token'))) { 
-            Url::redirect('/chamados/' . $chamadoId); exit; 
+        if (!Csrf::validate($request->input('_token'))) {
+            Url::redirect('/chamados/' . $chamadoId); exit;
         }
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
         if ($chamado === null) { Url::redirect('/chamados'); exit; }
 
-        
-        if ($chamado->solicitante_id !== $usuario->id) { 
-            Url::redirect('/chamados/' . $chamadoId); exit; 
+
+        if ($chamado->solicitante_id !== $usuario->id) {
+            Url::redirect('/chamados/' . $chamadoId); exit;
         }
 
-        
+
         if (!in_array($chamado->status, ['resolvido', 'fechado']) || $chamado->avaliacao !== null) {
             Url::redirect('/chamados/' . $chamadoId); exit;
         }
@@ -168,8 +168,8 @@ class ChamadoController
 
         $historicoRepo = new HistoricoRepository();
         $historicoRepo->create([
-            'chamado_id' => $chamadoId, 
-            'usuario_id' => $usuario->id, 
+            'chamado_id' => $chamadoId,
+            'usuario_id' => $usuario->id,
             'texto' => "O solicitante avaliou o atendimento com {$nota} estrela(s)."
         ]);
 
@@ -221,17 +221,17 @@ class ChamadoController
         $novoStatus = $request->input('status');
         if ($novoStatus === 'fechado') { $novoStatus = $chamado->status; }
         if (!in_array($novoStatus, ['aberto', 'em_andamento', 'aguardando', 'resolvido'])) { $novoStatus = $chamado->status; }
-        
+
         $novaPrioridade = $request->input('prioridade');
         if (!in_array($novaPrioridade, ['baixa', 'media', 'alta', 'urgente'])) { $novaPrioridade = $chamado->prioridade; }
-        
+
         $listas = require dirname(__DIR__, 2) . '/config/listas.php';
         $novaCategoria = $request->input('categoria', $chamado->categoria);
         if (!is_string($novaCategoria) || ($novaCategoria !== $chamado->categoria && !isset($listas['tipos_chamado'][$novaCategoria]))) {
             $novaCategoria = $chamado->categoria;
         }
 
-        
+
         $enviados = $request->input('responsavel_ids', []);
         $enviados = is_array($enviados) ? array_map('intval', $enviados) : [];
         $idsValidos = [];
@@ -240,7 +240,7 @@ class ChamadoController
         }
         $novoResponsavelIds = array_values(array_unique(array_intersect($enviados, $idsValidos)));
         if (!empty($enviados) && empty($novoResponsavelIds)) {
-            
+
             $novoResponsavelIds = $chamado->responsaveis_ids ? array_map('intval', explode(',', $chamado->responsaveis_ids)) : [];
         }
         $motivoPausa = trim((string) $request->input('motivo_pausa', ''));
@@ -276,7 +276,7 @@ class ChamadoController
             $textosHistorico[] = "Prioridade: {$chamado->prioridade} → {$novaPrioridade}";
             $dadosUpdate['prioridade'] = $novaPrioridade;
         }
-        
+
         if ($novaCategoria && $novaCategoria !== $chamado->categoria) {
             $textosHistorico[] = "Categoria: " . ($chamado->categoria ?: "Nenhuma") . " → {$novaCategoria}";
             $dadosUpdate['categoria'] = $novaCategoria;
@@ -285,21 +285,21 @@ class ChamadoController
         if (!empty($novoResponsavelIds)) {
             $idsAntigos = $chamado->responsaveis_ids ? array_map('intval', explode(',', $chamado->responsaveis_ids)) : [];
             $idsNovos = array_map('intval', $novoResponsavelIds);
-            
+
             $a = $idsAntigos; $b = $idsNovos; sort($a); sort($b);
             if ($a !== $b) {
                 $dadosUpdate['responsavel_id'] = $idsNovos[0];
                 if ($chamado->responsavel_id === null) {
                     $dadosUpdate['assumido_em'] = $agora;
                 }
-                
+
                 $pdo = Database::connection();
                 $pdo->prepare("DELETE FROM chamado_responsaveis WHERE chamado_id = ?")->execute([$chamadoId]);
                 $stmtInsert = $pdo->prepare("INSERT INTO chamado_responsaveis (chamado_id, usuario_id) VALUES (?, ?)");
                 foreach ($idsNovos as $uid) {
                     $stmtInsert->execute([$chamadoId, $uid]);
                 }
-                
+
                 $textosHistorico[] = "Responsáveis atualizados.";
             }
         } elseif ($chamado->responsavel_id !== null) {
@@ -353,7 +353,7 @@ class ChamadoController
         $voltar = in_array($request->query('voltar'), ['relatorios']) ? $request->query('voltar') : '';
 
         return View::render('chamados.fechar', [
-            'usuario' => Auth::user(), 'chamado' => $chamado, 
+            'usuario' => Auth::user(), 'chamado' => $chamado,
             'tempoCalculado' => $tempoCalculado, 'equipamentos' => $equipamentos,
             'voltar' => $voltar, 'tipos' => $tipos, 'mapaEquipamentos' => $mapaEquipamentos
         ], 'layouts.main');
@@ -371,7 +371,7 @@ class ChamadoController
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
         if ($chamado === null) { Url::redirect('/chamados'); exit; }
-        
+
         $listas = require dirname(__DIR__, 2) . '/config/listas.php';
         $tipo = $request->input('tipo', '');
         $tipoOutro = mb_substr(trim((string) $request->input('tipo_outro', '')), 0, 30);
@@ -383,7 +383,7 @@ class ChamadoController
             Session::flash('erro', 'Informe o tipo do problema.');
             Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
         }
-        
+
         if ($solucao_publica === '') {
             Session::flash('erro', 'Escreva a mensagem pública de encerramento (é o que o solicitante vai ler).');
             Url::redirect('/chamados/' . $chamadoId . '/fechar' . $voltarQs); exit;
@@ -410,14 +410,14 @@ class ChamadoController
 
             if ($relatorioExistente) {
                 $relatorioRepo->update($relatorioExistente->id, [
-                    'usuario_id' => $usuario->id, 'tipo' => $tipo, 
-                    'equipamento' => $equipamento, 'tempo_min' => $tempo_min, 
+                    'usuario_id' => $usuario->id, 'tipo' => $tipo,
+                    'equipamento' => $equipamento, 'tempo_min' => $tempo_min,
                     'solucao' => $solucao, 'solucao_publica' => $solucao_publica
                 ]);
             } else {
                 $relatorioRepo->create([
                     'chamado_id' => $chamadoId, 'usuario_id' => $usuario->id,
-                    'tipo' => $tipo, 'equipamento' => $equipamento, 'tempo_min' => $tempo_min, 
+                    'tipo' => $tipo, 'equipamento' => $equipamento, 'tempo_min' => $tempo_min,
                     'solucao' => $solucao, 'solucao_publica' => $solucao_publica
                 ]);
             }
@@ -518,9 +518,9 @@ class ChamadoController
         if (Auth::user()->perfil === 'painel') { Url::redirect('/painel'); exit; }
         $secRepo = new SecretariaRepository();
         $secretarias = $secRepo->all();
-        
+
         $localizacaoRepo = new LocalizacaoRepository();
-        $locais = $localizacaoRepo->findAtivas(); 
+        $locais = $localizacaoRepo->findAtivas();
 
         return View::render('chamados.novo', [
             'locais' => $locais,
@@ -536,23 +536,24 @@ class ChamadoController
         }
 
         $localizacaoId = $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null;
-        
+
         $secretariaId = $request->input('secretaria_id') ? (int)$request->input('secretaria_id') : Auth::user()->secretaria_id;
 
         $service = new ChamadoService();
         $resultado = $service->abrir(
-            $request->input('titulo', ''), 
-            $request->input('descricao', ''), 
-            Auth::id(), 
-            $localizacaoId, 
-            $secretariaId
+            $request->input('titulo', ''),
+            $request->input('descricao', ''),
+            Auth::id(),
+            $localizacaoId,
+            $secretariaId,
+            (string) $request->input('nome_solicitante', '')
         );
 
         if (!$resultado->success) {
             $secRepo = new SecretariaRepository();
             $localizacaoRepo = new LocalizacaoRepository();
             return View::render('chamados.novo', [
-                'erro' => $resultado->error, 
+                'erro' => $resultado->error,
                 'locais' => $localizacaoRepo->findAtivas(),
                 'secretarias' => $secRepo->all()
             ], 'layouts.main');
@@ -564,7 +565,7 @@ class ChamadoController
             $anexoService = new AnexoService();
             $uploads = $anexoService->processarUploads($files, $chamadoId, Auth::id());
             if (!$uploads->success) {
-                
+
                 Session::flash('erro', 'Chamado aberto, mas as fotos não foram anexadas: ' . $uploads->error);
             }
         }
@@ -580,13 +581,13 @@ class ChamadoController
         $chamadoId = (int) $id;
         $usuario = Auth::user();
 
-        if (!Csrf::validate($request->input('_token'))) { 
-            Url::redirect('/chamados/' . $chamadoId); exit; 
+        if (!Csrf::validate($request->input('_token'))) {
+            Url::redirect('/chamados/' . $chamadoId); exit;
         }
 
         $repo = new ChamadoRepository();
         $chamado = $repo->find($chamadoId);
-        
+
         if (!$chamado || !$this->podeAcessar($chamado, $usuario)) {
             http_response_code(403); exit("Acesso negado.");
         }
@@ -623,9 +624,9 @@ class ChamadoController
     public function excluirAnexo(Request $request, string $id): void
     {
         $anexoId = (int) $id;
-        
-        if (!Csrf::validate($request->input('_token'))) { 
-            Url::redirect('/chamados'); exit; 
+
+        if (!Csrf::validate($request->input('_token'))) {
+            Url::redirect('/chamados'); exit;
         }
 
         $anexoRepo = new AnexoRepository();
@@ -636,10 +637,10 @@ class ChamadoController
             if ($anexo->usuario_id === $usuario->id || in_array($usuario->perfil, ['tecnico', 'admin'])) {
                 $anexoService = new AnexoService();
                 $anexoService->remover($anexoId);
-                
+
                 $historicoRepo = new HistoricoRepository();
                 $historicoRepo->create([
-                    'chamado_id' => $anexo->chamado_id, 
+                    'chamado_id' => $anexo->chamado_id,
                     'usuario_id' => $usuario->id,
                     'texto' => 'Uma foto foi removida.'
                 ]);
@@ -650,7 +651,7 @@ class ChamadoController
             }
             $chamadoId = $anexo->chamado_id;
         } else {
-            $chamadoId = 1; 
+            $chamadoId = 1;
         }
 
         $voltar = in_array($request->query('voltar'), ['relatorios']) ? '?voltar=' . $request->query('voltar') : '';

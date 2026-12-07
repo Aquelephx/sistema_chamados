@@ -11,7 +11,7 @@ use App\Controllers\ApiController;
 use App\Controllers\PainelController;
 use App\Controllers\RelatorioController;
 
-$router->get('/', [AuthController::class, 'showLogin']); 
+$router->get('/', [AuthController::class, 'showLogin']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/cadastro', [AuthController::class, 'showCadastro']);

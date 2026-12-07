@@ -19,8 +19,8 @@ $dados = [
     'email' => 'admin@teste.com',
     'senha_hash' => password_hash('123456', PASSWORD_DEFAULT),
     'perfil' => 'admin',
-    'id' => 999,           
-    'cargo_falso' => 'hacker' 
+    'id' => 999,
+    'cargo_falso' => 'hacker'
 ];
 
 $novoId = $repo->create($dados);

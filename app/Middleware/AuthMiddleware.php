@@ -9,14 +9,14 @@ use App\Core\Url;
 
 class AuthMiddleware
 {
-    
+
     public function handle(bool $permitePendente = false): void
     {
         if (!Auth::check()) {
             Url::redirect('/login');
         }
 
-        
+
         if (!$permitePendente && !Auth::user()->estaAprovado()) {
             Url::redirect('/aguardando-aprovacao');
         }

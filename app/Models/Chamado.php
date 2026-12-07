@@ -17,25 +17,26 @@ class Chamado extends Model
     public int $solicitante_id = 0;
     public ?int $responsavel_id = null;
     public ?int $localizacao_id = null;
-    public ?int $secretaria_id = null; 
+    public ?string $nome_solicitante = null;
+    public ?int $secretaria_id = null;
     public ?string $criado_em = null;
     public ?string $atualizado_em = null;
     public ?string $assumido_em = null;
     public ?string $fechado_em = null;
     public ?int $avaliacao = null;
-    public ?string $comentario_avaliacao = null; 
+    public ?string $comentario_avaliacao = null;
     public ?string $sla_pausado_em = null;
     public int $tempo_pausado_minutos = 0;
     public ?string $motivo_pausa = null;
 
-    
+
     public ?string $solicitante_nome = null;
-    public ?string $responsavel_nome = null; 
+    public ?string $responsavel_nome = null;
     public ?string $localizacao_nome = null;
-    public ?string $secretaria_nome = null; 
+    public ?string $secretaria_nome = null;
     public ?int $prazo_horas = null;
 
-    
+
     public ?string $responsaveis_ids = null;
     public ?string $responsaveis_nomes = null;
 

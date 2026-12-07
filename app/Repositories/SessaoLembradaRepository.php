@@ -50,7 +50,7 @@ class SessaoLembradaRepository
                  ->execute(['id' => $usuarioId]);
     }
 
-    
+
     public function limparExpiradas(string $agora): void
     {
         $this->db->prepare("DELETE FROM sessoes_lembradas WHERE expira_em < :agora")

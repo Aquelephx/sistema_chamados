@@ -35,21 +35,21 @@ class AuthController
 
         $repo = new UsuarioRepository();
         $authService = new AuthService($repo);
-        
+
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $resultado = $authService->login($request->input('email', ''), $request->input('senha', ''), $ip);
 
         if (!$resultado->success) {
-            
+
             return View::render('auth.login', [
                 'erro' => $resultado->error,
-                'email' => $request->input('email', '') 
+                'email' => $request->input('email', '')
             ], 'layouts.auth');
         }
 
         Session::login($resultado->data->id);
 
-        
+
         $lembrar = new LembrarService();
         $lembrar->esquecer();
         if ($request->input('lembrar') === '1') {
@@ -61,7 +61,7 @@ class AuthController
         exit;
     }
 
-    
+
     public function aguardandoAprovacao(Request $request): string
     {
         if (Auth::user()->estaAprovado()) {
@@ -97,11 +97,11 @@ class AuthController
 
     $repo = new UsuarioRepository();
     $authService = new AuthService($repo);
-    
+
     $resultado = $authService->registrar(
-        $request->input('nome', ''), 
-        $request->input('email', ''), 
-        $request->input('senha', ''), 
+        $request->input('nome', ''),
+        $request->input('email', ''),
+        $request->input('senha', ''),
         $request->input('codigo_instituicao', ''),
         $request->input('secretaria_id') ? (int)$request->input('secretaria_id') : null,
         $request->input('localizacao_id') ? (int)$request->input('localizacao_id') : null,
@@ -111,7 +111,7 @@ class AuthController
     if (!$resultado->success) {
         $secRepo = new SecretariaRepository();
         $locRepo = new LocalizacaoRepository();
-        
+
         return View::render('auth.cadastro', [
             'erro' => $resultado->error,
             'secretarias' => $secRepo->all(),
@@ -141,7 +141,7 @@ class AuthController
 
         $repo = new UsuarioRepository();
         $authService = new AuthService($repo);
-        
+
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $resultado = $authService->pedirNovaSenha($request->input('email', ''), $ip);
 
@@ -154,7 +154,7 @@ class AuthController
 
     public function logout(): void
     {
-        (new LembrarService())->esquecer(); 
+        (new LembrarService())->esquecer();
         Session::logout();
         Url::redirect('/login');
     }

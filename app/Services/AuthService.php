@@ -23,18 +23,18 @@ class AuthService
 
     public function registrar(string $nome, string $email, string $senha, string $codigoInstituicao, ?int $secretariaId = null, ?int $localizacaoId = null, string $ip = '0.0.0.0'): Result
     {
-        
+
         $codigoCorreto = (string) ($_ENV["APP_CODIGO_INSTITUICAO"] ?? $_ENV["APP_EMPRESA_CODIGO"] ?? "");
         if ($codigoCorreto === '') {
             return Result::error('Cadastro indisponível no momento. Procure o administrador do sistema.');
         }
 
-        
+
         if ($this->tentativas->contarPorIp('__cadastro__', $ip, 15) >= 5) {
             return Result::error('Muitas tentativas. Aguarde 15 minutos e tente novamente.');
         }
 
-        
+
         if (!hash_equals($codigoCorreto, $codigoInstituicao)) {
             $this->tentativas->registrar('__cadastro__', $ip);
             return Result::error('Código da instituição inválido.');
@@ -58,7 +58,7 @@ class AuthService
             return Result::error($erroSenha);
         }
 
-        
+
         if ($secretariaId !== null && (new SecretariaRepository())->find($secretariaId) === null) {
             return Result::error('Secretaria inválida.');
         }
@@ -75,9 +75,12 @@ class AuthService
             'localizacao_id' => $localizacaoId,
             'perfil' => 'solicitante',
             'ativo' => 1,
-            
+
             'status_aprovacao' => 'pendente'
         ]);
+
+        $nomeSecretaria = $secretariaId !== null ? (new SecretariaRepository())->find($secretariaId)?->nome : null;
+        (new NotificacaoService())->novoCadastro($nome, $email, $nomeSecretaria, $ip);
 
         return Result::ok('Cadastro recebido! Sua conta está aguardando aprovação de um administrador. Você já pode entrar, mas só terá acesso completo ao sistema depois da aprovação.');
     }
@@ -97,7 +100,7 @@ class AuthService
             return Result::error('E-mail ou senha incorretos.');
         }
 
-        
+
         if ($usuario->status_aprovacao === 'rejeitado') {
             return Result::error('Seu cadastro não foi aprovado. Procure o administrador do sistema.');
         }
@@ -119,6 +122,9 @@ class AuthService
             $usuario = $this->usuarios->findByEmail($email);
             if ($usuario && $usuario->perfil !== 'painel' && $usuario->podeAcessar()) {
                 $this->usuarios->update($usuario->id, ['pediu_senha_em' => date('Y-m-d H:i:s')]);
+
+                $nomeSecretaria = $usuario->secretaria_id !== null ? (new SecretariaRepository())->find($usuario->secretaria_id)?->nome : null;
+                (new NotificacaoService())->pedidoNovaSenha($usuario->nome, $usuario->email, $nomeSecretaria, $ip);
             }
         }
 

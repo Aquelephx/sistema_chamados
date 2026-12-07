@@ -17,14 +17,14 @@ class LocalizacaoRepository extends AbstractRepository
         'ativo'
     ];
 
-    
+
     public function getAllWithSecretarias(): array
     {
-        $sql = "SELECT l.*, s.nome AS secretaria_nome 
+        $sql = "SELECT l.*, s.nome AS secretaria_nome
                 FROM {$this->table} l
                 LEFT JOIN secretarias s ON l.secretaria_id = s.id
                 ORDER BY s.nome ASC, l.nome ASC";
-                
+
         $stmt = $this->db->query($sql);
         $rows = $stmt->fetchAll();
 
@@ -36,7 +36,7 @@ class LocalizacaoRepository extends AbstractRepository
         return $localizacoes;
     }
 
-    
+
     public function findBySecretaria(int $secretariaId): array
     {
         $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE secretaria_id = :s ORDER BY nome ASC");
@@ -76,12 +76,12 @@ class LocalizacaoRepository extends AbstractRepository
     {
         $sql = "SELECT * FROM {$this->table} WHERE nome = :nome";
         $params = ['nome' => $nome];
-        
+
         if ($secretariaId !== null) {
             $sql .= " AND secretaria_id = :secretaria_id";
             $params['secretaria_id'] = $secretariaId;
         }
-        
+
         $sql .= " LIMIT 1";
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);

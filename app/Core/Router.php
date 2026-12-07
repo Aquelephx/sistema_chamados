@@ -44,7 +44,7 @@ class Router
             if (preg_match($pattern, $request->uri(), $matches)) {
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
 
-                
+
                 foreach ($route['middlewares'] as $middleware) {
                     if ($middleware === 'auth') {
                         (new AuthMiddleware())->handle();
@@ -53,21 +53,21 @@ class Router
                     }
                 }
 
-                
+
                 [$controllerClass, $method] = $route['action'];
                 $controller = new $controllerClass();
-                
+
                 return $controller->$method($request, ...array_values($params));
             }
         }
 
-        
+
         http_response_code(404);
-        
+
         if (Auth::check()) {
             return View::render('errors.404', [], 'layouts.main');
         }
-        
+
         return View::render('errors.404', [], 'layouts.auth');
     }
 }

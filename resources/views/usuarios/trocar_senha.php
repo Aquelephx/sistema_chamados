@@ -28,12 +28,12 @@
 
 <form method="POST" action="<?= \App\Core\Url::to('/trocar-senha') ?>">
     <?= \App\Core\Csrf::field() ?>
-    
+
     <div>
         <label>Senha Atual (ou temporária)</label>
         <input type="password" name="senha_atual" required>
     </div>
-    
+
     <div>
         <label>Nova Senha</label>
         <input type="password" name="nova_senha" required>
@@ -43,6 +43,6 @@
         <label>Confirme a Nova Senha</label>
         <input type="password" name="confirmacao" required>
     </div>
-    
+
     <button type="submit">Alterar Senha</button>
 </form>

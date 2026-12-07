@@ -30,7 +30,7 @@
 
 <form method="GET" action="<?= \App\Core\Url::to('/chamados') ?>" class="filtros cartao-pg">
     <input type="text" name="busca" placeholder="Buscar por título ou descrição..." value="<?= htmlspecialchars($filtros['busca'] ?? '') ?>">
-    
+
     <div class="filtros-linha">
         <select name="status">
             <option value="">Todos os status</option>

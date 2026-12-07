@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS sisati
+CREATE DATABASE IF NOT EXISTS sistema_chamados
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE sisati;
+USE sistema_chamados;
 
 CREATE TABLE IF NOT EXISTS secretarias (
     id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS chamados (
     responsavel_id        INT UNSIGNED DEFAULT NULL,
     localizacao_id        INT UNSIGNED DEFAULT NULL,
     secretaria_id         INT UNSIGNED DEFAULT NULL,
+    nome_solicitante      VARCHAR(150) DEFAULT NULL,
     criado_em             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     assumido_em           DATETIME     DEFAULT NULL,

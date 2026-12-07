@@ -25,22 +25,22 @@ class DashboardRepository
         $vencidos = (int) $this->db->query("
             SELECT COUNT(*) FROM chamados c
             JOIN sla_prazos s ON c.prioridade = s.prioridade
-            WHERE c.status NOT IN ('resolvido', 'fechado', 'aguardando') 
+            WHERE c.status NOT IN ('resolvido', 'fechado', 'aguardando')
             AND DATE_ADD(DATE_ADD(c.criado_em, INTERVAL s.prazo_horas HOUR), INTERVAL c.tempo_pausado_minutos MINUTE) < NOW()
         ")->fetchColumn();
 
         $tempoMedio = (int) $this->db->query("SELECT COALESCE(AVG(tempo_min), 0) FROM relatorios")->fetchColumn();
-        
+
         $satisfacaoGeral = (float) $this->db->query("SELECT COALESCE(AVG(avaliacao), 0) FROM chamados WHERE avaliacao IS NOT NULL")->fetchColumn();
 
         $totalFechados = $encerrados > 0 ? $encerrados : 1;
         $fechadosNoPrazo = (int) $this->db->query("
             SELECT COUNT(*) FROM chamados c
             JOIN sla_prazos s ON c.prioridade = s.prioridade
-            WHERE c.status IN ('resolvido', 'fechado') 
+            WHERE c.status IN ('resolvido', 'fechado')
             AND COALESCE(c.fechado_em, c.atualizado_em) <= DATE_ADD(DATE_ADD(c.criado_em, INTERVAL s.prazo_horas HOUR), INTERVAL c.tempo_pausado_minutos MINUTE)
         ")->fetchColumn();
-        
+
         $slaCumprido = round(($fechadosNoPrazo / $totalFechados) * 100);
 
         return [
@@ -78,8 +78,8 @@ class DashboardRepository
 
     public function getDesempenhoTecnicos(): array
     {
-        
-        $sql = "SELECT u.nome, 
+
+        $sql = "SELECT u.nome,
                        COUNT(DISTINCT c.id) as total,
                        SUM(CASE WHEN c.status = 'aberto' THEN 1 ELSE 0 END) as abertos,
                        SUM(CASE WHEN c.status = 'em_andamento' THEN 1 ELSE 0 END) as fila,
@@ -114,28 +114,28 @@ class DashboardRepository
     }
   public function getEvolucaoMensal(): array
 {
-    $sql = "SELECT 
+    $sql = "SELECT
                 DATE_FORMAT(criado_em, '%Y-%m') as mes,
                 COUNT(*) as abertos,
                 0 as fechados
-            FROM chamados 
+            FROM chamados
             WHERE criado_em >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
             GROUP BY DATE_FORMAT(criado_em, '%Y-%m')
-            
+
             UNION ALL
-            
-            SELECT 
+
+            SELECT
                 DATE_FORMAT(fechado_em, '%Y-%m') as mes,
                 0 as abertos,
                 COUNT(*) as fechados
-            FROM chamados 
+            FROM chamados
             WHERE fechado_em >= DATE_SUB(NOW(), INTERVAL 6 MONTH) AND fechado_em IS NOT NULL
             GROUP BY DATE_FORMAT(fechado_em, '%Y-%m')";
-            
+
     $stmt = $this->db->query($sql);
     $rows = $stmt->fetchAll();
 
-    
+
     $evolucao = [];
     foreach ($rows as $row) {
         $mes = $row['mes'];
@@ -146,9 +146,9 @@ class DashboardRepository
         $evolucao[$mes]['fechados'] += (int) $row['fechados'];
     }
 
-    
+
     ksort($evolucao);
-    
+
     $mesesPt = ['01'=>'Jan','02'=>'Fev','03'=>'Mar','04'=>'Abr','05'=>'Mai','06'=>'Jun','07'=>'Jul','08'=>'Ago','09'=>'Set','10'=>'Out','11'=>'Nov','12'=>'Dez'];
     $resultado = [];
     foreach ($evolucao as $item) {

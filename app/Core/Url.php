@@ -15,7 +15,7 @@ class Url
 
     public static function redirect(string $path): void
     {
-        
+
         header('Location: ' . self::to($path), true, 303);
         exit;
     }

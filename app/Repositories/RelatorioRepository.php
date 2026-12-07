@@ -12,7 +12,7 @@ class RelatorioRepository extends AbstractRepository
     protected string $entityClass = Relatorio::class;
 
     protected array $fillable = [
-        'chamado_id', 'usuario_id', 'localizacao_id', 'tipo', 
+        'chamado_id', 'usuario_id', 'localizacao_id', 'tipo',
         'equipamento', 'tempo_min', 'solucao', 'solucao_publica'
     ];
 
@@ -22,7 +22,7 @@ class RelatorioRepository extends AbstractRepository
                 FROM {$this->table} r
                 JOIN usuarios u ON r.usuario_id = u.id
                 WHERE r.chamado_id = :chamado_id LIMIT 1";
-                
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['chamado_id' => $chamadoId]);
         $row = $stmt->fetch();
@@ -33,18 +33,18 @@ class RelatorioRepository extends AbstractRepository
 
     public function buscarComFiltros(string $dataInicio = '', string $dataFim = '', string $tipo = '', int $tecnicoId = 0): array
     {
-        $sql = "SELECT r.*, 
-                       c.titulo AS chamado_titulo, 
+        $sql = "SELECT r.*,
+                       c.titulo AS chamado_titulo,
                        c.descricao AS chamado_descricao,
                        c.status AS chamado_status,
                        c.prioridade AS chamado_prioridade,
-                       c.criado_em AS chamado_criado_em, 
+                       c.criado_em AS chamado_criado_em,
                        c.fechado_em AS chamado_fechado_em,
                        loc.nome AS localizacao_nome,
-                       u.nome AS tecnico_nome, 
+                       u.nome AS tecnico_nome,
                        sol.nome AS solicitante_nome,
                        s.prazo_horas,
-                       CASE 
+                       CASE
                            WHEN COALESCE(c.fechado_em, c.atualizado_em) <= DATE_ADD(c.criado_em, INTERVAL s.prazo_horas HOUR) THEN 'Sim'
                            ELSE 'Não'
                        END AS sla_cumprido
@@ -78,7 +78,7 @@ class RelatorioRepository extends AbstractRepository
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
-        
+
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }

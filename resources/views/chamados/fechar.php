@@ -15,7 +15,7 @@
 
     <form method="POST" action="<?= \App\Core\Url::to('/chamados/' . $chamado->id . '/fechar' . (!empty($voltar) ? '?voltar=' . $voltar : '')) ?>">
         <?= \App\Core\Csrf::field() ?>
-        
+
         <div class="campo" style="margin-bottom: 16px;">
             <label class="rot">Tipo de Problema *</label>
             <select name="tipo" id="select-tipo" required style="width:100%;">
@@ -30,7 +30,7 @@
             <label class="rot">Especifique o problema *</label>
             <input type="text" name="tipo_outro" id="input-tipo-outro" style="width:100%;" placeholder="Descreva qual é o tipo de problema...">
         </div>
-        
+
         <div class="campo" style="margin-bottom: 16px;">
             <label class="rot">Equipamento</label>
             <select name="equipamento" id="select-equipamento" style="width:100%;">
@@ -59,7 +59,7 @@
             </p>
             <textarea name="solucao" rows="5" required placeholder="Descreva detalhadamente o que foi feito (Ex: IP configurado, senha do roteador alterada...)"></textarea>
         </div>
-        
+
         <button type="submit" class="perigo" style="width: 100%;">Fechar com Relatório</button>
     </form>
 </div>

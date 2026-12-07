@@ -23,7 +23,7 @@
         <?= \App\Core\Csrf::field() ?>
 
         <div class="wizard-content active" data-step="1">
-            
+
             <div class="campo" style="margin-bottom: 16px;">
                 <label class="rot">Secretaria *</label>
                 <select name="secretaria_id" id="select-secretaria" required style="width:100%;">
@@ -35,6 +35,11 @@
             </div>
 
             <div class="campo" style="margin-bottom: 16px;">
+                <label class="rot" for="nome-solicitante">Seu nome *</label>
+                <input type="text" name="nome_solicitante" id="nome-solicitante" maxlength="150" required autocomplete="name" placeholder="Quem está pedindo o atendimento" style="width:100%;">
+            </div>
+
+            <div class="campo" style="margin-bottom: 16px;">
                 <label class="rot">Onde você está? *</label>
                 <select name="localizacao_id" id="select-local" required style="width:100%;">
                     <option value="">Selecione o local...</option>
@@ -43,7 +48,7 @@
                     <?php endforeach; ?>
                 </select>
                 <small style="color: var(--texto-suave); font-size: 0.8rem; display: block; margin-top: 8px;">Selecione a sala ou setor onde o equipamento está.</small>
-                
+
                 <div id="erro-local" class="aviso" style="display: none; background:var(--erro-bg); color:var(--erro-texto); border-color:var(--erro-borda); margin-top: 12px; padding: 10px; font-size: 0.85rem; border-radius: 8px; border-left: 4px solid var(--erro-texto);">
                     Por favor, preencha a secretaria e o local antes de avançar.
                 </div>
@@ -101,17 +106,17 @@
     const btnVoltar = document.getElementById('btn-voltar-wizard');
     const btnProximo = document.getElementById('btn-proximo-wizard');
     const btnEnviar = document.getElementById('btn-enviar-wizard');
-    
+
     const selectSecretaria = document.getElementById('select-secretaria');
     const selectLocal = document.getElementById('select-local');
     const erroLocal = document.getElementById('erro-local');
-    
+
     let currentStep = 1;
 
     if (selectSecretaria && selectLocal) {
         const filtrarLocais = () => {
             const secretariaId = selectSecretaria.value;
-            
+
             Array.from(selectLocal.options).forEach(opt => {
                 if (opt.value === "") return;
                 if (opt.dataset.secretaria === secretariaId) {
@@ -127,10 +132,10 @@
                     selectLocal.value = "";
                 }
             }
-            
+
             selectLocal.dispatchEvent(new Event('update-options'));
         };
-        
+
         selectSecretaria.addEventListener('change', filtrarLocais);
         setTimeout(filtrarLocais, 100); // Executa ao carregar para esconder os locais
     }
@@ -161,23 +166,23 @@
         currentInputs.forEach(input => {
             if (!input.checkValidity()) {
                 valid = false;
-                
+
                 if (input.tagName === 'SELECT') {
-                    erroLocal.style.display = 'block'; 
+                    erroLocal.style.display = 'block';
                     const wrapper = input.closest('.sel');
                     if (wrapper) {
                         const btn = wrapper.querySelector('.sel-botao');
-                        if (btn) btn.style.borderColor = 'var(--erro-texto)'; 
+                        if (btn) btn.style.borderColor = 'var(--erro-texto)';
                     }
                 } else {
-                    input.reportValidity(); 
+                    input.reportValidity();
                 }
             }
         });
 
-        if (valid && currentStep < 3) { 
-            currentStep++; 
-            updateWizard(); 
+        if (valid && currentStep < 3) {
+            currentStep++;
+            updateWizard();
         }
     });
 
@@ -202,7 +207,7 @@
     }
 
     btnVoltar.addEventListener('click', () => { if (currentStep > 1) { currentStep--; updateWizard(); } });
-    
+
     document.getElementById('form-wizard').addEventListener('submit', function() {
         btnEnviar.disabled = true; btnEnviar.innerHTML = 'Abrindo...'; btnEnviar.style.opacity = '0.7';
     });

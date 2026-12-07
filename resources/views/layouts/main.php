@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1d4a8f">
     <title>SISATI - Sistema de Serviços e Atendimento de TI</title>
-    
+
     <link rel="stylesheet" href="<?= \App\Core\Asset::url('/assets/css/style.css') ?>">
-    
+
     <script data-base-url="<?= $_ENV['APP_BASE_PATH'] ?? '' ?>" src="<?= \App\Core\Asset::url('/assets/js/tema.js') ?>"></script>
 </head>
 <body>

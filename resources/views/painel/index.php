@@ -16,7 +16,7 @@
                     Voltar ao Sistema
                 </a>
             <?php endif; ?>
-            
+
             <?php if ($usuario->perfil === 'painel'): ?>
                 <a href="<?= \App\Core\Url::to('/relatorios') ?>" class="btn-voltar-painel">Relatórios</a>
             <?php endif; ?>

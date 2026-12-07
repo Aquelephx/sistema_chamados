@@ -24,7 +24,7 @@ echo "=== TESTE 1: Atualização válida ===" . PHP_EOL;
 $atualizou = $repo->update($id, [
     'nome' => 'Nome Alterado',
     'email' => 'alterado@teste.com',
-    'cargo_falso' => 'hacker' 
+    'cargo_falso' => 'hacker'
 ]);
 check("Retornou true", $atualizou === true);
 

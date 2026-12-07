@@ -45,7 +45,7 @@ class EquipamentoController
         }
 
         $repo = new EquipamentoRepository();
-        
+
         if ($repo->findByNome($nome) !== null) {
             return View::render('equipamentos.novo', ['erro' => 'Este equipamento já está cadastrado.'], 'layouts.main');
         }
@@ -83,7 +83,7 @@ class EquipamentoController
 
         $equipamentoId = (int) $id;
         $repo = new EquipamentoRepository();
-        
+
         try {
             $repo->delete($equipamentoId);
             Session::flash('sucesso', 'Equipamento excluído com sucesso.');

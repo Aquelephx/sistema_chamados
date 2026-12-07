@@ -12,12 +12,12 @@
 
     <form method="POST" action="<?= \App\Core\Url::to('/equipamentos') ?>">
         <?= \App\Core\Csrf::field() ?>
-        
+
         <div class="campo" style="margin-bottom: 16px;">
             <label class="rot">Nome do Equipamento</label>
             <input type="text" name="nome" required placeholder="Ex: Nobreak, Projetor..." style="width: 100%;">
         </div>
-        
+
         <button type="submit" style="width: 100%;">Cadastrar</button>
     </form>
 </div>

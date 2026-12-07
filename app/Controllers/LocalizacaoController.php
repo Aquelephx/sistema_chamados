@@ -20,7 +20,7 @@ class LocalizacaoController
         if (!Auth::isAdmin()) { Url::redirect('/chamados'); exit; }
 
         $repo = new LocalizacaoRepository();
-        $localizacoes = $repo->getAllWithSecretarias(); 
+        $localizacoes = $repo->getAllWithSecretarias();
 
         return View::render('localizacoes.index', [
             'localizacoes' => $localizacoes
@@ -55,7 +55,7 @@ class LocalizacaoController
         }
 
         $repo = new LocalizacaoRepository();
-        
+
         if ($repo->findByNome($nome, $secretariaId) !== null) {
             $secRepo = new SecretariaRepository();
             return View::render('localizacoes.novo', [
@@ -96,7 +96,7 @@ class LocalizacaoController
 
         $localId = (int) $id;
         $repo = new LocalizacaoRepository();
-        
+
         try {
             $repo->delete($localId);
             Session::flash('sucesso', 'Local excluído com sucesso.');

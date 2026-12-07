@@ -6,7 +6,7 @@ namespace App\Core;
 
 class View
 {
-    
+
     public static function render(string $view, array $data = [], ?string $layout = null): string
     {
         $viewPath = dirname(__DIR__, 2) . '/resources/views/' . str_replace('.', '/', $view) . '.php';
@@ -17,12 +17,12 @@ class View
 
         extract($data);
 
-        
+
         ob_start();
         require $viewPath;
         $content = ob_get_clean();
 
-        
+
         if ($layout !== null) {
             $data['content'] = $content;
             return self::render($layout, $data);

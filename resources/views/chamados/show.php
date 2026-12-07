@@ -1,4 +1,4 @@
-<?php 
+<?php
     $urlVoltar = ($origem === 'relatorios') ? '/relatorios' : '/chamados';
     $textoVoltar = ($origem === 'relatorios') ? '← Voltar aos Relatórios' : '← Voltar';
     $queryVoltar = $origem !== 'chamados' ? '?voltar=' . $origem : '';
@@ -31,12 +31,13 @@
         <div>
     <dt>Solicitante</dt>
     <dd>
+        <?php $nomeExibido = $chamado->nome_solicitante ?: $chamado->solicitante_nome; ?>
         <?php if (in_array($usuario->perfil, ['tecnico', 'admin'])): ?>
             <a href="#" onclick="abrirModalSolicitante(event)" style="text-decoration: underline; color: var(--link); font-weight: bold; cursor: pointer;">
-                <?= htmlspecialchars($chamado->solicitante_nome) ?>
+                <?= htmlspecialchars($nomeExibido) ?>
             </a>
         <?php else: ?>
-            <?= htmlspecialchars($chamado->solicitante_nome) ?>
+            <?= htmlspecialchars($nomeExibido) ?>
         <?php endif; ?>
     </dd>
         </div>
@@ -110,14 +111,14 @@
                     Tirar foto agora
                 </label>
                 <input type="file" id="anexo-camera" accept="image/*" capture="environment" class="foto-input-anexo foto-oculto">
-                
+
                 <label for="anexo-galeria" class="foto-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                     Escolher da galeria
                 </label>
                 <input type="file" id="anexo-galeria" accept="image/*" multiple class="foto-input-anexo foto-oculto">
                 <input type="file" id="anexo-saida" name="fotos[]" multiple class="foto-oculto" tabindex="-1" aria-hidden="true">
-                
+
                 <div class="foto-previews" id="anexo-previews"></div>
                 <div class="foto-contador" id="anexo-contador"></div>
             </div>
@@ -157,8 +158,8 @@
             <div class="campo">
     <span class="rot">Responsável</span>
     <select name="responsavel_ids[]" multiple data-placeholder="Selecione o(s) técnico(s)">
-        <?php 
-            
+        <?php
+
             $idsAtuais = [];
             if (!empty($chamado->responsaveis_ids)) {
                 $idsAtuais = explode(',', $chamado->responsaveis_ids);
@@ -215,10 +216,10 @@
         <section class="cartao-pg" style="border-top: 4px solid var(--laranja);">
             <h2>Avalie o Atendimento</h2>
             <p class="dica">O seu chamado foi encerrado. Que nota você dá para o atendimento que recebeu?</p>
-            
+
             <form method="POST" action="<?= \App\Core\Url::to('/chamados/' . $chamado->id . '/avaliar' . $queryVoltar) ?>" id="form-avaliacao">
                 <?= \App\Core\Csrf::field() ?>
-                
+
                 <div class="estrelas-avaliacao" style="display: flex; gap: 8px; font-size: 2.5rem; cursor: pointer; margin-bottom: 16px; color: var(--estrela-off);">
                     <span class="estrela" data-nota="1" onclick="setNota(1)">★</span>
                     <span class="estrela" data-nota="2" onclick="setNota(2)">★</span>
@@ -236,7 +237,7 @@
                 <button type="submit" class="btn-auth" style="margin-top: 10px;">Enviar Avaliação</button>
             </form>
         </section>
-        
+
         <script>
             function setNota(nota) {
                 document.getElementById('input-nota').value = nota;
@@ -291,7 +292,8 @@
             <h3>Dados do Solicitante</h3>
         </div>
         <div class="modal-body">
-            <p><b>Nome:</b> <?= htmlspecialchars($chamado->solicitante_nome) ?></p>
+            <p><b>Nome informado no chamado:</b> <?= htmlspecialchars($chamado->nome_solicitante ?: $chamado->solicitante_nome) ?></p>
+            <p><b>Conta que abriu:</b> <?= htmlspecialchars($chamado->solicitante_nome) ?></p>
             <p><b>E-mail:</b> <?= htmlspecialchars($solicitante->email ?? 'Não informado') ?></p>
             <p><b>Secretaria:</b> <?= htmlspecialchars($solicitanteSec->nome ?? 'Não informada') ?></p>
             <p><b>Local:</b> <?= htmlspecialchars($solicitanteLoc->nome ?? 'Não informado') ?></p>
