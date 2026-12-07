@@ -16,7 +16,6 @@ echo "=== Preparando banco ===" . PHP_EOL;
 $usuarioRepo = new UsuarioRepository();
 $chamadoRepo = new ChamadoRepository();
 
-// Limpa chamados e garante que existe um solicitante
 App\Core\Database::connection()->exec("DELETE FROM chamados");
 $usuarios = $usuarioRepo->all();
 if (empty($usuarios)) {
@@ -52,7 +51,6 @@ $chamadoAtualizado = $chamadoRepo->find($idChamado);
 check("Status mudou para 'em_andamento'", $chamadoAtualizado->status === 'em_andamento');
 check("Responsável foi preenchido", $chamadoAtualizado->responsavel_id === $idUser);
 
-// Limpeza
 App\Core\Database::connection()->exec("DELETE FROM chamados");
 
 echo PHP_EOL;

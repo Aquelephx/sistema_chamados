@@ -1,33 +1,9 @@
--- =====================================================================
--- INSTALAÇÃO DO BANCO - SISATI (CGTI / SEAD)
--- =====================================================================
--- Use este script para criar o banco DO ZERO (servidor novo).
---
--- É seguro rodar mais de uma vez: ele usa CREATE TABLE IF NOT EXISTS e
--- INSERT IGNORE, então NÃO apaga nem sobrescreve dados existentes.
--- (A versão antiga usava DROP TABLE, que apagaria tudo se rodasse em produção.)
---
--- Como usar:
---   1) Se o nome do banco for outro, troque "sistema_chamados" abaixo
---      (e use o mesmo nome em DB_DATABASE no .env).
---   2) mysql -u SEU_USUARIO -p < database/install.sql
---      (ou cole no phpMyAdmin, aba "SQL").
---   3) Troque a senha do administrador (veja o final do arquivo).
--- =====================================================================
-
-CREATE DATABASE IF NOT EXISTS sistema_chamados
+CREATE DATABASE IF NOT EXISTS sisati
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE sistema_chamados;
+USE sisati;
 
--- As tabelas são criadas na ordem das dependências: quem é referenciado
--- (secretarias, usuarios...) vem antes de quem referencia (chamados...).
-
--- ---------------------------------------------------------------------
--- secretarias
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS secretarias (
     id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    -- numero: sequência própria (1, 2, 3...), independente do id interno; é o que aparece nas URLs
     numero INT UNSIGNED NOT NULL,
     nome   VARCHAR(150) NOT NULL,
     ativo  TINYINT(1)   NOT NULL DEFAULT 1,
@@ -36,9 +12,6 @@ CREATE TABLE IF NOT EXISTS secretarias (
     UNIQUE KEY uq_secretarias_nome (nome)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- localizacoes (setores/locais; cada um pertence a uma secretaria)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS localizacoes (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     secretaria_id INT UNSIGNED DEFAULT NULL,
@@ -50,9 +23,6 @@ CREATE TABLE IF NOT EXISTS localizacoes (
         REFERENCES secretarias (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- usuarios
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuarios (
     id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nome           VARCHAR(150) NOT NULL,
@@ -64,7 +34,6 @@ CREATE TABLE IF NOT EXISTS usuarios (
     trocar_senha   TINYINT(1)   NOT NULL DEFAULT 0,
     pediu_senha_em DATETIME     DEFAULT NULL,
     ativo          TINYINT(1)   NOT NULL DEFAULT 1,
-    -- cadastros pelo formulário entram 'pendente'; só 'aprovado' consegue entrar
     status_aprovacao ENUM('pendente','aprovado','rejeitado') NOT NULL DEFAULT 'aprovado',
     aprovado_em    DATETIME     DEFAULT NULL,
     aprovado_por   INT UNSIGNED DEFAULT NULL,
@@ -83,25 +52,18 @@ CREATE TABLE IF NOT EXISTS usuarios (
         REFERENCES localizacoes (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- sla_prazos (prazo em horas para cada prioridade)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS sla_prazos (
     prioridade  ENUM('baixa','media','alta','urgente') NOT NULL,
     prazo_horas INT UNSIGNED NOT NULL,
     PRIMARY KEY (prioridade)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- chamados
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chamados (
     id                    INT UNSIGNED NOT NULL AUTO_INCREMENT,
     titulo                VARCHAR(150) NOT NULL,
     descricao             MEDIUMTEXT   NOT NULL,
     prioridade            ENUM('baixa','media','alta','urgente') NOT NULL DEFAULT 'media',
     categoria             VARCHAR(100) DEFAULT NULL,
-    -- "aguardando" = chamado pausado (o SLA para de contar)
     status                ENUM('aberto','em_andamento','aguardando','resolvido','fechado') NOT NULL DEFAULT 'aberto',
     solicitante_id        INT UNSIGNED NOT NULL,
     responsavel_id        INT UNSIGNED DEFAULT NULL,
@@ -111,7 +73,7 @@ CREATE TABLE IF NOT EXISTS chamados (
     atualizado_em         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     assumido_em           DATETIME     DEFAULT NULL,
     fechado_em            DATETIME     DEFAULT NULL,
-    avaliacao             TINYINT UNSIGNED DEFAULT NULL,   -- nota de 1 a 5 dada pelo solicitante
+    avaliacao             TINYINT UNSIGNED DEFAULT NULL,
     comentario_avaliacao  TEXT         DEFAULT NULL,
     sla_pausado_em        DATETIME     DEFAULT NULL,
     tempo_pausado_minutos INT UNSIGNED NOT NULL DEFAULT 0,
@@ -132,9 +94,6 @@ CREATE TABLE IF NOT EXISTS chamados (
         REFERENCES secretarias (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- chamado_responsaveis (um chamado pode ter vários técnicos responsáveis)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chamado_responsaveis (
     chamado_id INT UNSIGNED NOT NULL,
     usuario_id INT UNSIGNED NOT NULL,
@@ -146,9 +105,6 @@ CREATE TABLE IF NOT EXISTS chamado_responsaveis (
         REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- comentarios
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS comentarios (
     id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
     chamado_id INT UNSIGNED NOT NULL,
@@ -163,9 +119,6 @@ CREATE TABLE IF NOT EXISTS comentarios (
         REFERENCES usuarios (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- historico (linha do tempo do chamado)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS historico (
     id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
     chamado_id INT UNSIGNED NOT NULL,
@@ -180,9 +133,6 @@ CREATE TABLE IF NOT EXISTS historico (
         REFERENCES usuarios (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- anexos (imagens guardadas dentro do banco)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS anexos (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     chamado_id    INT UNSIGNED NOT NULL,
@@ -200,9 +150,6 @@ CREATE TABLE IF NOT EXISTS anexos (
         REFERENCES usuarios (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- relatorios (relatório técnico preenchido ao fechar o chamado)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS relatorios (
     id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
     chamado_id      INT UNSIGNED NOT NULL,
@@ -211,8 +158,8 @@ CREATE TABLE IF NOT EXISTS relatorios (
     tipo            VARCHAR(100) NOT NULL,
     equipamento     VARCHAR(100) DEFAULT NULL,
     tempo_min       INT UNSIGNED NOT NULL DEFAULT 0,
-    solucao         TEXT         NOT NULL,   -- nota interna (só a TI vê)
-    solucao_publica TEXT         DEFAULT NULL, -- mensagem para o solicitante (ainda não gravada pelo código)
+    solucao         TEXT         NOT NULL,
+    solucao_publica TEXT         DEFAULT NULL,
     criado_em       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em   DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -226,9 +173,6 @@ CREATE TABLE IF NOT EXISTS relatorios (
         REFERENCES localizacoes (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- equipamentos (lista usada no relatório de fechamento)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS equipamentos (
     id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
     nome  VARCHAR(100) NOT NULL,
@@ -237,9 +181,6 @@ CREATE TABLE IF NOT EXISTS equipamentos (
     UNIQUE KEY uq_equipamentos_nome (nome)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- sessoes_lembradas ("lembrar de mim": guarda só o hash do validador)
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS sessoes_lembradas (
     id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
     usuario_id     INT UNSIGNED NOT NULL,
@@ -254,9 +195,6 @@ CREATE TABLE IF NOT EXISTS sessoes_lembradas (
         REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- tentativas_login (bloqueio por tentativas; o cadastro usa o marcador '__cadastro__')
--- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tentativas_login (
     id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
     email     VARCHAR(150) NOT NULL,
@@ -268,9 +206,6 @@ CREATE TABLE IF NOT EXISTS tentativas_login (
     KEY idx_tentativas_ip_criado (ip, criado_em)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================================
--- DADOS INICIAIS
--- =====================================================================
 INSERT IGNORE INTO sla_prazos (prioridade, prazo_horas) VALUES
     ('baixa', 24), ('media', 12), ('alta', 8), ('urgente', 4);
 
@@ -286,16 +221,5 @@ INSERT IGNORE INTO equipamentos (nome) VALUES
     ('Nenhum'), ('Computador'), ('Notebook'), ('Impressora'),
     ('Monitor'), ('Roteador/Switch'), ('Telefone'), ('Outro');
 
--- ---------------------------------------------------------------------
--- ADMINISTRADOR INICIAL
--- ---------------------------------------------------------------------
--- O hash abaixo é um PLACEHOLDER: com ele ninguém consegue entrar.
--- Gere um hash real (no PC, com PHP instalado):
---
---     php -r "echo password_hash('SuaSenhaForte123', PASSWORD_DEFAULT);"
---
--- e troque SUBSTITUA_PELO_HASH_GERADO pelo texto que aparecer ($2y$10$...).
--- Se o hash tiver "$", mantenha as aspas simples como estão.
--- trocar_senha = 1 obriga a pessoa a criar uma senha nova no primeiro login.
 INSERT IGNORE INTO usuarios (nome, email, senha_hash, perfil, trocar_senha, ativo) VALUES
     ('Administrador', 'admin@sead.gov.br', 'SUBSTITUA_PELO_HASH_GERADO', 'admin', 1, 1);

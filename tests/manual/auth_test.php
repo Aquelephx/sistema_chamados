@@ -17,7 +17,6 @@ $repo = new UsuarioRepository();
 $auth = new AuthService($repo);
 $pdo = Database::connection();
 
-// Limpa a tabela para o teste rodar limpo
 $pdo->exec("DELETE FROM usuarios");
 
 echo "=== TESTE 1: Cadastro com sucesso ===" . PHP_EOL;
@@ -51,7 +50,6 @@ $resInativo = $auth->login('joao@teste.com', 'senha123');
 check("Login de inativo falhou", $resInativo->success === false);
 check("Mensagem cita desativação", str_contains($resInativo->error, 'desativada'));
 
-// Limpeza final
 $pdo->exec("DELETE FROM usuarios");
 
 echo PHP_EOL;

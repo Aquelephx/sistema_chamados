@@ -16,12 +16,10 @@ echo "=== TESTE: Repositório no banco real ===" . PHP_EOL;
 
 $repo = new UsuarioRepository();
 
-// 1. Testa o all() (banco está vazio, deve retornar array vazio)
 $todos = $repo->all();
 check("all() retorna um array", is_array($todos));
 check("all() está vazio (banco zerado)", count($todos) === 0);
 
-// 2. Testa o find() com ID que não existe
 $naoExiste = $repo->find(999);
 check("find() de ID inexistente retorna null", $naoExiste === null);
 

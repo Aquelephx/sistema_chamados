@@ -12,7 +12,6 @@ function check(string $label, bool $ok): void {
     if (!$ok) { $falhas++; }
 }
 
-// 1. Criamos um "Controller Falso" só para o teste
 class FakeController {
     public function index(Request $req) {
         return "Lista de chamados";
@@ -22,13 +21,12 @@ class FakeController {
     }
 }
 
-// 2. Criamos o roteador e registramos as rotas
 $router = new Router();
 $router->get('/chamados', [FakeController::class, 'index']);
 $router->get('/chamados/{id}', [FakeController::class, 'show']);
 
 echo "=== TESTE 1: Rota simples sem parâmetro ===" . PHP_EOL;
-// Simulamos a requisição injetando os valores no construtor
+
 $req1 = new Request('/chamados', 'GET', []);
 $resultado1 = $router->dispatch($req1);
 check("Chamou o método index", $resultado1 === 'Lista de chamados');

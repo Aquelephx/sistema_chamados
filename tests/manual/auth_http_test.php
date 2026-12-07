@@ -21,7 +21,6 @@ $pdo->exec("DELETE FROM usuarios");
 $repo = new UsuarioRepository();
 $authService = new AuthService($repo);
 
-// Cria um usuário
 $res = $authService->registrar('Carlos', 'carlos@teste.com', 'senha123');
 $id = $res->data;
 
@@ -32,8 +31,6 @@ check("Auth::check() é false", Auth::check() === false);
 echo PHP_EOL . "=== TESTE 2: Com sessão iniciada ===" . PHP_EOL;
 Session::login($id);
 
-// O Auth tem cache na memória, precisamos reiniciar o estado dele para o teste
-// (Isso é um detalhe do teste, no mundo real cada requisição é um processo novo)
 $ref = new ReflectionClass(Auth::class);
 $propBuscou = $ref->getProperty('buscou');
 $propBuscou->setAccessible(true);
@@ -57,7 +54,6 @@ $propUsuario->setValue(null, null);
 check("Auth::user() vira null", Auth::user() === null);
 check("Sessão foi destruída", Session::usuarioId() === null);
 
-// Limpeza
 $pdo->exec("DELETE FROM usuarios");
 
 echo PHP_EOL;

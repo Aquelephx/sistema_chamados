@@ -19,8 +19,8 @@ $dados = [
     'email' => 'admin@teste.com',
     'senha_hash' => password_hash('123456', PASSWORD_DEFAULT),
     'perfil' => 'admin',
-    'id' => 999,           // MALICIOSO: tentar forçar o ID
-    'cargo_falso' => 'hacker' // MALICIOSO: coluna que não existe
+    'id' => 999,           
+    'cargo_falso' => 'hacker' 
 ];
 
 $novoId = $repo->create($dados);

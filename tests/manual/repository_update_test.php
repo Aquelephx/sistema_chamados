@@ -13,7 +13,6 @@ function check(string $label, bool $ok): void {
 
 $repo = new UsuarioRepository();
 
-// Preparação: cria um usuário para testar
 $id = $repo->create([
     'nome' => 'Original',
     'email' => 'original@teste.com',
@@ -25,7 +24,7 @@ echo "=== TESTE 1: Atualização válida ===" . PHP_EOL;
 $atualizou = $repo->update($id, [
     'nome' => 'Nome Alterado',
     'email' => 'alterado@teste.com',
-    'cargo_falso' => 'hacker' // O fillable deve ignorar isso
+    'cargo_falso' => 'hacker' 
 ]);
 check("Retornou true", $atualizou === true);
 
@@ -50,7 +49,6 @@ try {
     check("Exceção capturada com array vazio", true);
 }
 
-// Limpeza
 $repo->delete($id);
 check("Usuário deletado após o teste", true);
 

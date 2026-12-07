@@ -97,7 +97,7 @@ O solicitante **nunca** recebe a nota interna: o servidor nem envia esse texto p
 
 ### 3.6 Senha
 
-- O olho (👁) no login e no cadastro mostra/oculta a senha.
+- O ícone de olho no login e no cadastro mostra/oculta a senha.
 - **Esqueci a senha:** a pessoa registra o pedido e o administrador gera uma **senha temporária** em *Usuários*. No próximo login ela é obrigada a trocar.
 - O login tem limite de tentativas (5 erros bloqueiam por 15 minutos).
 

@@ -1817,9 +1817,9 @@ html.dark-mode {
     --anel-foco: 0 0 0 3px rgba(90, 155, 246, .28);
     --sombra: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -8px rgba(0, 0, 0, .55);
 
-    --sucesso: #18a105;
+    --sucesso: #6ee7a8;
     --alerta: #fcd34d;
-    --perigo: #ff1313;
+    --perigo: #fca5a5;
     --cinza: #93a1bb;
 
     color-scheme: dark;
@@ -1880,7 +1880,6 @@ html.dark-mode .modal-box {
     color: var(--texto);
     box-shadow: none;
 }
-
 
 html.dark-mode .chamado-item:hover {
     border-color: var(--borda-forte);
@@ -2276,7 +2275,6 @@ html.dark-mode .paginacao .desabilitado {
     background: #0d1527;
     opacity: .6;
 }
-
 
 html.dark-mode .alerta {
     box-shadow: none;
