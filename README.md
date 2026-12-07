@@ -13,13 +13,12 @@ Feito em **PHP 8.2+** puro (MVC próprio, sem framework) e **MySQL/MariaDB**.
 3. [Como o sistema funciona, passo a passo](#3-como-o-sistema-funciona-passo-a-passo)
 4. [Requisitos](#4-requisitos)
 5. [Instalação](#5-instalação)
-6. [Atualizando um sistema que já está no ar](#6-atualizando-um-sistema-que-já-está-no-ar)
-7. [Configuração (`.env`)](#7-configuração-env)
-8. [Colocando em produção](#8-colocando-em-produção)
-9. [Segurança](#9-segurança)
-10. [Estrutura de pastas](#10-estrutura-de-pastas)
-11. [Testes](#11-testes)
-12. [Problemas comuns](#12-problemas-comuns)
+6. [Configuração (`.env`)](#6-configuração-env)
+7. [Colocando em produção](#7-colocando-em-produção)
+8. [Segurança](#8-segurança)
+9. [Estrutura de pastas](#9-estrutura-de-pastas)
+10. [Testes](#10-testes)
+11. [Problemas comuns](#11-problemas-comuns)
 
 ---
 
@@ -64,7 +63,7 @@ Usuários que já existiam antes dessa função continuam **aprovados** automati
 
 ### 3.2 Abrir um chamado (com foto)
 
-1. Em **Novo chamado**, escolha a secretaria e o local, descreva o problema e a prioridade.
+1. Em **Novo chamado**, escolha a secretaria, informe **seu nome**, escolha o local e descreva o problema.
 2. Para fotos, use **Câmera** (no celular abre a câmera) ou **Galeria**. Dá para tirar várias fotos seguidas, até **5 por chamado**.
 3. As fotos são reduzidas no próprio navegador antes de enviar (fotos de celular são grandes). O servidor ainda confere o tipo do arquivo, corrige a rotação e guarda em JPEG.
 4. Formatos aceitos: JPG, PNG e WebP, até 5 MB cada.
@@ -99,7 +98,7 @@ O solicitante **nunca** recebe a nota interna: o servidor nem envia esse texto p
 
 - O ícone de olho no login e no cadastro mostra/oculta a senha.
 - **Esqueci a senha:** a pessoa registra o pedido e o administrador gera uma **senha temporária** em *Usuários*. No próximo login ela é obrigada a trocar.
-- **Aviso por e-mail:** quando alguém pede acesso (cadastro) ou senha temporária, a equipe recebe um e-mail com os dados da pessoa e um botão que abre a tela de Usuários. Veja a seção 7.
+- **Aviso por e-mail:** quando alguém pede acesso (cadastro) ou senha temporária, a equipe recebe um e-mail com os dados da pessoa e um botão que abre a tela de Usuários. Veja a seção 6.
 - O login tem limite de tentativas (5 erros bloqueiam por 15 minutos).
 
 ---
@@ -143,38 +142,9 @@ O `composer setup` pergunta os dados do banco (o usuário precisa poder criar ba
    ```
    O script é seguro para rodar de novo: usa `CREATE TABLE IF NOT EXISTS` e `INSERT IGNORE`, então não apaga dados.
 
-> **Banco novo?** O `install.sql` já traz tudo (aprovação de usuários e numeração das secretarias). **Não** rode as migrações.
-
 ---
 
-## 6. Atualizando um sistema que já está no ar
-
-Siga sempre esta ordem:
-
-1. **Faça backup do banco:**
-   ```bash
-   mysqldump -u SEU_USUARIO -p sistema_chamados > backup_antes_da_atualizacao.sql
-   ```
-2. **Rode a migração SQL** (uma única vez):
-   ```bash
-   mysql -u SEU_USUARIO -p < database/migrations/2026_12_02_aprovacao_usuarios_e_numero_secretarias.sql
-   ```
-   Se o seu sistema é anterior ao campo "Seu nome" do chamado, rode também:
-   ```bash
-   mysql -u SEU_USUARIO -p sistema_chamados < database/migrations/2026_12_07_nome_solicitante_chamados.sql
-   ```
-   As migrações só **adicionam colunas** (nada é apagado):
-   - `usuarios`: `status_aprovacao`, `aprovado_em`, `aprovado_por` (quem já existe fica *aprovado*).
-   - `secretarias`: `numero` (preenchido 1, 2, 3… na ordem atual).
-3. **Copie os arquivos novos** por cima dos antigos. Se o seu servidor tem arquivos personalizados (título, cores, textos), copie só os arquivos alterados e compare antes de sobrescrever.
-4. **Confira** a tabela `relatorios`: ela precisa da coluna `solucao_publica` (já vem no `install.sql`).
-5. Abra o sistema e teste: login, abrir chamado, fechar chamado e a tela *Usuários*.
-
-> Atenção: se a migração der erro de *"Duplicate column"*, ela já foi aplicada antes. Não rode de novo.
-
----
-
-## 7. Configuração (`.env`)
+## 6. Configuração (`.env`)
 
 | Variável | Para que serve |
 |---|---|
@@ -191,11 +161,13 @@ Siga sempre esta ordem:
 | `MAIL_FROM`, `MAIL_FROM_NAME` | Endereço e nome que aparecem como remetente |
 | `MAIL_NOTIFY` | Quem recebe os avisos, separados por vírgula. Vazio = todos os administradores ativos |
 
+Para testar sem abrir o sistema, rode no terminal `php bin/testar-email.php` (ou `php bin/testar-email.php seu@email.com`). Ele mostra se o envio funcionou ou o motivo da falha.
+
 Se o e-mail falhar (servidor fora do ar, senha errada), o sistema continua normal: o pedido é registrado e o erro vai para o log do PHP.
 
 ---
 
-## 8. Colocando em produção
+## 7. Colocando em produção
 
 - Aponte o `DocumentRoot` (Apache) ou `root` (Nginx) para a pasta **`public/`**.
 - Use `APP_ENV=production` e `APP_DEBUG=false`.
@@ -205,7 +177,7 @@ Se o e-mail falhar (servidor fora do ar, senha errada), o sistema continua norma
 
 ---
 
-## 9. Segurança
+## 8. Segurança
 
 - Senhas guardadas com `password_hash` e política de senha mínima.
 - Proteção **CSRF** em todos os formulários.
@@ -218,7 +190,7 @@ Se o e-mail falhar (servidor fora do ar, senha errada), o sistema continua norma
 
 ---
 
-## 10. Estrutura de pastas
+## 9. Estrutura de pastas
 
 ```
 app/
@@ -233,7 +205,6 @@ bootstrap/       carrega o autoload e o .env
 config/          banco e listas fixas (tipos de chamado, equipamentos)
 database/
   install.sql    banco completo (instalação nova)
-  migrations/    ajustes para bancos já instalados
 public/          único diretório exposto na web (index.php e assets)
 resources/views/ telas
 routes/web.php   todas as rotas
@@ -252,7 +223,7 @@ tests/manual/    scripts de teste
 
 ---
 
-## 11. Testes
+## 10. Testes
 
 Os scripts ficam em `tests/manual/` e são executados no terminal, com o `.env` apontando para um banco **de teste** (nunca o de produção):
 
@@ -262,12 +233,11 @@ php tests/manual/auth_test.php
 
 ---
 
-## 12. Problemas comuns
+## 11. Problemas comuns
 
 | Sintoma | Causa provável e solução |
 |---|---|
 | `composer install` reclama do `composer.json` | O arquivo tinha marcas de conflito do Git (`<<<<<<<`). Já corrigido nesta versão. |
-| Erro de coluna desconhecida (`status_aprovacao`, `numero`) | A migração da seção 6 ainda não foi rodada. |
 | Mensagem pública não aparece para o solicitante | Confira se a coluna `solucao_publica` existe em `relatorios` e se o chamado está **fechado**. |
 | Câmera não abre no celular | Use o botão **Câmera** na tela de novo chamado. Em alguns navegadores, a câmera só funciona em `https://`. |
 | Cadastro novo não consegue usar o sistema | É o esperado: precisa de aprovação do administrador em *Usuários*. |

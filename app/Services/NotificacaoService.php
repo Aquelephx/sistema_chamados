@@ -46,11 +46,13 @@ class NotificacaoService
     {
         $mailer = Mailer::daConfiguracao();
         if ($mailer === null) {
+            error_log('SISATI e-mail ignorado: MAIL_HOST ou remetente não configurado no .env');
             return false;
         }
 
         $destinatarios = $this->destinatarios();
         if ($destinatarios === []) {
+            error_log('SISATI e-mail ignorado: sem destinatários (preencha MAIL_NOTIFY ou cadastre um administrador ativo)');
             return false;
         }
 
